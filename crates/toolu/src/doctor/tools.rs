@@ -59,9 +59,9 @@ const ROWS: &[Row] = &[
   Row {
     plugin: "pr-babysit",
     tool: "herdr",
-    alternatives: &["tmux"],
+    alternatives: &["tmux", "rex"],
     required: false,
-    hint: "install herdr or tmux",
+    hint: "install herdr, tmux, or rex",
   },
   Row {
     plugin: "epic-orchestrator",
@@ -80,9 +80,9 @@ const ROWS: &[Row] = &[
   Row {
     plugin: "epic-orchestrator",
     tool: "herdr",
-    alternatives: &["tmux"],
+    alternatives: &["tmux", "rex"],
     required: true,
-    hint: "install herdr or tmux",
+    hint: "install herdr, tmux, or rex",
   },
   Row {
     plugin: "toolu-review",

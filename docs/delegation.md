@@ -20,7 +20,7 @@ Independent local manual lifecycle operations retain their existing behavior.
 No workers are silently retargeted, uncertain leases released or reports marked
 complete. State, receipts, messages, worktrees, transfer refs and credentials
 are not deleted. Resolve the recorded work before explicitly changing local
-backend configuration to auto, herdr or tmux. Do not erase identity fields to
+backend configuration to auto, herdr, tmux or rex. Do not erase identity fields to
 make an unsupported record look local.
 
 The upgrade does not uninstall Herdr, Herdr App or hc, or change remote machine

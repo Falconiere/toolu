@@ -209,7 +209,7 @@ plugins.
 | Workflow | **`brainstorm`** | Evidence-backed design triage, alternatives, and a recommended approach — standalone, and phase 1 of delivery-flow. |
 | Workflow | **`delivery-flow`** | One public skill for brainstorm through PR and babysit, with private phase guidance. |
 | Workflow | **`pr-babysit`** | Strict PR clearance through Claude cron or a durable Codex goal with isolated worktrees. |
-| Workflow | **`epic-orchestrator`** | Drive a GitHub, Jira, or Linear epic to merged PRs via local Herdr or tmux workers across supported coding-agent hosts, dependency waves, and a merge gate with auto-merge. |
+| Workflow | **`epic-orchestrator`** | Drive a GitHub, Jira, or Linear epic to merged PRs via local Herdr, tmux, or Rex workers across supported coding-agent hosts, dependency waves, and a merge gate with auto-merge. |
 | Workflow | **`epic-creator`** | Turn an idea into a GitHub epic the engine can run: one-PR sub-issues with cited decisions and runnable checks, created after one confirmation. |
 | Workflow | **`git-better`** | Semantic branches and commits agents can read: scoped Conventional Commit subjects with an `Intent:` trailer and `<type>/<ref>-<slug>` branch names, checked before git runs. |
 | Status | **`statusline`** | Persistent Claude statusline plus an explicit Codex repository/gate status report. |

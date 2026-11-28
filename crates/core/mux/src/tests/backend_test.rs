@@ -11,12 +11,14 @@ fn env(path: &str) -> Env {
 fn the_backend_name_matches_the_config_spelling() {
   assert_eq!(Backend::Herdr.name(), "herdr");
   assert_eq!(Backend::Tmux.name(), "tmux");
+  assert_eq!(Backend::Rex.name(), "rex");
 }
 
 #[test]
 fn a_pinned_backend_is_returned_verbatim() {
   assert_eq!(resolve(Multiplexer::Herdr, &env("/bin")), Backend::Herdr);
   assert_eq!(resolve(Multiplexer::Tmux, &env("/bin")), Backend::Tmux);
+  assert_eq!(resolve(Multiplexer::Rex, &env("/bin")), Backend::Rex);
 }
 
 #[test]
@@ -40,6 +42,19 @@ fn auto_falls_back_to_tmux_without_herdr() {
     ("HERDR_SOCKET_PATH", "/nonexistent/herdr.sock"),
   ]);
   assert_eq!(resolve(Multiplexer::Auto, &env), Backend::Tmux);
+}
+
+#[test]
+fn auto_stays_on_tmux_when_rex_is_installed() {
+  let dir = tempfile::tempdir().unwrap();
+  std::fs::write(dir.path().join("rex"), "").unwrap();
+  let env = Env::from_pairs([
+    ("PATH", dir.path().to_str().unwrap()),
+    ("HOME", "/nonexistent-home"),
+    ("HERDR_SOCKET_PATH", "/nonexistent/herdr.sock"),
+  ]);
+  assert_eq!(resolve(Multiplexer::Auto, &env), Backend::Tmux);
+  assert!(available(Backend::Rex, &env));
 }
 
 #[test]

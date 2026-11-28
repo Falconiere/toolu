@@ -144,6 +144,7 @@ mod refresh;
 mod refs;
 mod registry;
 mod retry;
+mod rex_backend;
 mod route;
 #[cfg(test)]
 #[path = "tests/scenario_test.rs"]

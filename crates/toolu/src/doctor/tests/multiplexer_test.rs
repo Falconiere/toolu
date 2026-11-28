@@ -11,7 +11,7 @@ fn rejects_a_retired_selected_hc_without_fallback() {
   let result = check(&env);
   assert_eq!(result.status, Status::Fail);
   assert!(result.summary.contains("herdr-app is unsupported"));
-  assert!(result.summary.contains("auto, herdr or tmux"));
+  assert!(result.summary.contains("auto, herdr, tmux or rex"));
 }
 
 #[test]

@@ -26,12 +26,12 @@ toolu plugins install delivery-flow --host grok
 Grok Build workers use Grok's native plugin installation. The plan ledger
 stays under `.claude/tmp/plan-ledger/` for existing worktrees.
 
-Requires `delivery-flow` and its `toolu`, `toolu-review`, `pr-babysit`, and `brainstorm` dependencies. Runtime binaries: `toolu`, `gh`, and the selected multiplexer: `herdr` or `tmux`.
+Requires `delivery-flow` and its `toolu`, `toolu-review`, `pr-babysit`, and `brainstorm` dependencies. Runtime binaries: `toolu`, `gh`, and the selected multiplexer: `herdr`, `tmux`, or `rex`.
 
 ## Local workers
 
-Workers run on this machine through Herdr or tmux. Auto selection prefers
-reachable Herdr, then tmux; explicit selections stay pinned. Local launches,
+Workers run on this machine through Herdr, tmux, or Rex. Auto selection prefers
+reachable Herdr, then tmux. Rex runs only when `multiplexer` is `rex`. Explicit selections stay pinned. Local launches,
 reports, notifications, answers, recovery and cleanup retain their existing
 contracts. The read-only fleet dashboard and peer HTTP views remain available.
 
