@@ -34,14 +34,8 @@ fn dispatch_agent(rex: &Rex, call: &Call) -> Option<Result<Reply, RexError>> {
       args,
       ..
     } => start(rex, kind, pane_id, args).map(Reply::Object),
-    Call::Prompt { target, text } => rex
-      .prompt(target, text)
-      .map(|()| Reply::Object(json!({})))
-      .map_err(agent_scoped),
-    Call::Read { target } => rex
-      .capture(target, 15)
-      .map(Reply::Text)
-      .map_err(agent_scoped),
+    Call::Prompt { target, text } => prompt(rex, target, text).map(|()| Reply::Object(json!({}))),
+    Call::Read { target } => read(rex, target).map(Reply::Text),
     Call::SendKeys { target, keys } => send_keys(rex, target, keys).map(Reply::Object),
     Call::Wait {
       target,
@@ -112,11 +106,22 @@ fn dispatch_workspace(rex: &Rex, call: &Call) -> Result<Reply, RexError> {
 }
 
 fn send_keys(rex: &Rex, target: &str, keys: &[String]) -> Result<Value, RexError> {
+  let block = block_of(rex, target)?;
   let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
   rex
-    .send_keys(target, &keys)
+    .send_keys(&block, &keys)
     .map(|()| json!({}))
     .map_err(agent_scoped)
+}
+
+fn prompt(rex: &Rex, target: &str, text: &str) -> Result<(), RexError> {
+  let block = block_of(rex, target)?;
+  rex.prompt(&block, text).map_err(agent_scoped)
+}
+
+fn read(rex: &Rex, target: &str) -> Result<String, RexError> {
+  let block = block_of(rex, target)?;
+  rex.capture(&block, 15).map_err(agent_scoped)
 }
 
 fn prompt_wait(
@@ -126,8 +131,18 @@ fn prompt_wait(
   until: &[String],
   timeout_ms: u64,
 ) -> Result<AgentStatus, RexError> {
-  rex.prompt(target, text).map_err(agent_scoped)?;
+  prompt(rex, target, text)?;
   wait(rex, target, until, timeout_ms)
+}
+
+/// An issue key names the session `toolu-{key}`. A `block:` id is already a pane.
+fn block_of(rex: &Rex, target: &str) -> Result<String, RexError> {
+  if target.starts_with("block:") {
+    return Ok(target.to_owned());
+  }
+  rex
+    .first_block(&toolu_mux::rex::session_name_for(target))
+    .map_err(agent_scoped)
 }
 
 fn start(rex: &Rex, kind: &str, pane_id: &str, args: &[String]) -> Result<Value, RexError> {
@@ -200,10 +215,30 @@ fn agent_list(rex: &Rex) -> Result<Value, RexError> {
 fn agent_row(rex: &Rex, session: &str) -> Option<Value> {
   let pane_id = rex.first_block(session).ok()?;
   let cwd = rex.session_cwd(session).ok()?;
-  let status = rex.block_status(&pane_id).unwrap_or(AgentStatus::Unknown);
-  let name = session.strip_prefix("toolu-").unwrap_or(session);
+  let foreground = rex.foreground_name(&pane_id).ok()?;
+  let screen = rex.capture(&pane_id, 40).unwrap_or_default();
+  listed_row(session, &foreground, &screen, &pane_id, &cwd)
+}
+
+/// A launch row. A shell is not an agent. A known host is idle unless blocked.
+fn listed_row(
+  session: &str,
+  foreground: &str,
+  screen: &str,
+  pane_id: &str,
+  cwd: &str,
+) -> Option<Value> {
+  let name = session
+    .strip_prefix("toolu-")
+    .filter(|name| !name.is_empty())?;
+  let kind = parse_host_kind(foreground)?;
+  let status = match toolu_mux::status::derive(foreground, screen) {
+    AgentStatus::Blocked => AgentStatus::Blocked,
+    _ => AgentStatus::Idle,
+  };
   Some(json!({
     "name": name,
+    "agent": kind.name(),
     "pane_id": pane_id,
     "cwd": cwd,
     "agent_status": status.as_str(),
@@ -253,3 +288,7 @@ fn render(result: Result<Reply, RexError>) -> String {
     Err(err) => json!({"error": {"code": err.code, "message": err.message}}).to_string(),
   }
 }
+
+#[cfg(test)]
+#[path = "tests/rex_backend_test.rs"]
+mod tests;

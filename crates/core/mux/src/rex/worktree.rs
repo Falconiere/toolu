@@ -178,7 +178,7 @@ fn same_path(left: &str, right: &str) -> bool {
 }
 
 /// A Rex session label for a worktree label.
-pub(crate) fn session_name_for(label: &str) -> String {
+pub fn session_name_for(label: &str) -> String {
   let safe: String = label
     .chars()
     .map(|ch| {

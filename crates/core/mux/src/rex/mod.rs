@@ -17,7 +17,7 @@ use toolu_runtime::process::{Spec, run};
 
 use crate::status::{self, AgentStatus};
 
-pub use worktree::{Worktree, WorktreeRow};
+pub use worktree::{Worktree, WorktreeRow, session_name_for};
 
 /// A Rex failure carrying a herdr-compatible error code.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -182,6 +182,14 @@ impl Rex {
   /// The block is missing or Rex fails.
   pub fn block_pid(&self, block: &str) -> Result<u32, RexError> {
     Ok(self.foreground(block)?.pid)
+  }
+
+  /// The foreground program name in `block`.
+  ///
+  /// # Errors
+  /// The block is missing or Rex fails.
+  pub fn foreground_name(&self, block: &str) -> Result<String, RexError> {
+    Ok(self.foreground(block)?.name)
   }
 
   /// `(block id, label)` of the first block in session `name`.
