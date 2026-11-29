@@ -139,6 +139,9 @@ impl Client {
     if backend == toolu_mux::Backend::Tmux {
       return Ok(crate::tmux_backend::execute(call, env));
     }
+    if backend == toolu_mux::Backend::Rex {
+      return Ok(crate::rex_backend::execute(call, env));
+    }
     if self.newer {
       return self.cli(paths, env, call);
     }

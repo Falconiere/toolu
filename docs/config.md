@@ -54,7 +54,7 @@ key under `epic` is refused: it belongs in `toolu/secrets.json`.
 ```json
 {
   "version": 1,
-  "multiplexer": "auto|herdr|tmux",
+  "multiplexer": "auto|herdr|tmux|rex",
   "skills":  { "<name>": true | false },
   "agents":  { "<name>": true | false },
   "hooks":   { "<name>": true | false },
@@ -157,8 +157,11 @@ The loader validates each file's envelope, and bash never did:
 ## Pane manager (`multiplexer`)
 
 The top-level `multiplexer` key selects the local worker backend: `"auto"`
-(the default), `"herdr"`, or `"tmux"`. Auto prefers reachable Herdr and falls
-back to tmux. HC environment variables do not affect selection. A pinned
+(the default), `"herdr"`, `"tmux"`, or `"rex"`. Auto prefers reachable Herdr
+and falls back to tmux. Rex is used only when it is pinned. It drives worker
+panes through the `rex` CLI (`rex new`, `rex send`, `rex capture`). Set
+`TOOLU_EPIC_REX_SERVER` to a `unix://` address when the server is not the
+default one. HC environment variables do not affect selection. A pinned
 backend is not silently replaced when unavailable.
 
 The epic engine reads the key when it starts. Restart the resident engine to

@@ -3,9 +3,9 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-use toolu_runtime::process::{Spec, run};
 
-use super::{TIMEOUT, Tmux, TmuxError};
+use super::{Tmux, TmuxError};
+use crate::git_worktree;
 
 /// A worktree row, as `worktree.list` returns it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,20 +53,8 @@ impl Tmux {
     base: &str,
     label: &str,
   ) -> Result<Worktree, TmuxError> {
-    let raw = cwd.join("..").join(label);
-    self.git(
-      cwd,
-      &[
-        "worktree",
-        "add",
-        &raw.to_string_lossy(),
-        "-b",
-        branch,
-        base,
-      ],
-    )?;
-    let path =
-      std::fs::canonicalize(&raw).map_err(|err| TmuxError::new("git", format!("{err:?}")))?;
+    let path = git_worktree::add(&self.env, cwd, branch, base, label)
+      .map_err(|err| TmuxError::new("git", err))?;
     self.open_session_at(&path, label)
   }
 
@@ -104,12 +92,7 @@ impl Tmux {
   pub fn remove_worktree(&self, workspace_id: &str, force: bool) -> Result<(), TmuxError> {
     let path = self.session_cwd(workspace_id)?;
     self.kill_session(workspace_id)?;
-    let mut args = vec!["worktree", "remove"];
-    if force {
-      args.push("--force");
-    }
-    args.push(&path);
-    self.git(Path::new(&path), &args).map(|_| ())
+    git_worktree::remove(&self.env, &path, force).map_err(|err| TmuxError::new("git", err))
   }
 
   /// The worktrees of the repository at `cwd`, with their open sessions.
@@ -117,7 +100,8 @@ impl Tmux {
   /// # Errors
   /// git or tmux fails.
   pub fn list_worktrees(&self, cwd: &Path) -> Result<Vec<WorktreeRow>, TmuxError> {
-    let text = self.git(cwd, &["worktree", "list", "--porcelain"])?;
+    let text = git_worktree::run_git(&self.env, cwd, &["worktree", "list", "--porcelain"])
+      .map_err(|err| TmuxError::new("git", err))?;
     Ok(
       text
         .split("\n\n")
@@ -128,17 +112,11 @@ impl Tmux {
 
   /// One `worktree list --porcelain` entry, blank lines stripped by the caller.
   fn parse_worktree_block(&self, block: &str) -> Option<WorktreeRow> {
-    let path = block
-      .lines()
-      .find_map(|line| line.strip_prefix("worktree "))?;
-    let branch = block
-      .lines()
-      .find_map(|line| line.strip_prefix("branch "))
-      .map_or("", |rest| rest.trim_start_matches("refs/heads/"));
+    let (path, branch) = git_worktree::porcelain(block)?;
     Some(WorktreeRow {
-      branch: branch.to_owned(),
-      path: path.to_owned(),
-      open_workspace_id: self.session_for_path(path),
+      branch,
+      path: path.clone(),
+      open_workspace_id: self.session_for_path(&path),
     })
   }
 
@@ -167,39 +145,11 @@ impl Tmux {
       })
       .ok_or_else(|| TmuxError::new("workspace_not_found", format!("no session {name}")))
   }
-
-  /// Run `git -C cwd args…` and return its trimmed stdout.
-  fn git(&self, cwd: &Path, args: &[&str]) -> Result<String, TmuxError> {
-    let mut command = vec![
-      "git".to_owned(),
-      "-C".to_owned(),
-      cwd.to_string_lossy().into_owned(),
-    ];
-    command.extend(args.iter().map(|arg| (*arg).to_owned()));
-    let mut spec = Spec::new(command);
-    spec.env = Some(self.env.clone());
-    spec.timeout = TIMEOUT;
-    let output = run(&spec).map_err(|err| TmuxError::new("git", format!("{err:?}")))?;
-    if output.exit_code != 0 {
-      return Err(TmuxError::new("git", output.stderr.trim().to_owned()));
-    }
-    Ok(output.stdout.trim().to_owned())
-  }
 }
 
 /// A tmux session name for a worktree label, safe for tmux (no `.` or `:`).
 fn session_name_for(label: &str) -> String {
-  let safe: String = label
-    .chars()
-    .map(|ch| {
-      if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
-        ch
-      } else {
-        '-'
-      }
-    })
-    .collect();
-  format!("toolu-{safe}")
+  git_worktree::session_label(label)
 }
 
 #[cfg(test)]

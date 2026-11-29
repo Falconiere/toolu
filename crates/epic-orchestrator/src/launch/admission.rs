@@ -225,7 +225,10 @@ fn pane_matches_backend(pane: Option<&str>, backend: toolu_mux::Backend) -> bool
   };
   match backend {
     toolu_mux::Backend::Tmux => pane.starts_with('%'),
-    toolu_mux::Backend::Herdr => !super::record::retired_target(pane) && !pane.starts_with('%'),
+    toolu_mux::Backend::Rex => pane.starts_with("block:"),
+    toolu_mux::Backend::Herdr => {
+      !super::record::retired_target(pane) && !pane.starts_with('%') && !pane.starts_with("block:")
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-//! Reachability probes for herdr and tmux.
+//! Reachability probes for herdr, tmux, and rex.
 
 use std::path::{Path, PathBuf};
 
@@ -36,6 +36,12 @@ pub fn session_name(env: &Env) -> Option<&str> {
 #[must_use]
 pub fn tmux_available(env: &Env) -> bool {
   tool_available("tmux", env)
+}
+
+/// Whether a `rex` binary is on `PATH`.
+#[must_use]
+pub(crate) fn rex_available(env: &Env) -> bool {
+  tool_available("rex", env)
 }
 
 fn config_dir(env: &Env) -> PathBuf {

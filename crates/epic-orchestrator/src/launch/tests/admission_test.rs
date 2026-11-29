@@ -240,5 +240,13 @@ fn reclaim_only_treats_matching_backend_panes_as_absent() {
     Some("%1"),
     toolu_mux::Backend::Tmux
   ));
+  assert!(super::pane_matches_backend(
+    Some("block:abc"),
+    toolu_mux::Backend::Rex
+  ));
+  assert!(!super::pane_matches_backend(
+    Some("block:abc"),
+    toolu_mux::Backend::Herdr
+  ));
   assert!(!super::pane_matches_backend(None, toolu_mux::Backend::Tmux));
 }

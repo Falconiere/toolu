@@ -140,15 +140,20 @@ pub(crate) fn backend(
   match text(record, "backend") {
     Some("herdr") => Ok(toolu_mux::Backend::Herdr),
     Some("tmux") => Ok(toolu_mux::Backend::Tmux),
+    Some("rex") => Ok(toolu_mux::Backend::Rex),
     Some(_) => Err(super::Failure::refusal("unknown recorded worker backend")),
-    None if !record.is_empty() => Ok(
-      if text(record, "pane_id").is_some_and(|pane| pane.starts_with('%')) {
-        toolu_mux::Backend::Tmux
-      } else {
-        toolu_mux::Backend::Herdr
-      },
-    ),
+    None if !record.is_empty() => Ok(inferred_backend(text(record, "pane_id"))),
     None => toolu_mux::backend::configured(env).map_err(super::Failure::refusal),
+  }
+}
+
+/// A record written before `backend` existed: `%` panes are tmux, `block:`
+/// panes are Rex, and every other local pane is herdr.
+fn inferred_backend(pane: Option<&str>) -> toolu_mux::Backend {
+  match pane {
+    Some(pane) if pane.starts_with('%') => toolu_mux::Backend::Tmux,
+    Some(pane) if pane.starts_with("block:") => toolu_mux::Backend::Rex,
+    _ => toolu_mux::Backend::Herdr,
   }
 }
 

@@ -115,6 +115,7 @@ mod note;
 mod notify;
 mod notify_notice;
 mod outbox_flush;
+mod pane_call;
 mod paths;
 #[cfg(test)]
 #[path = "tests/peer_fixture_test.rs"]
@@ -144,6 +145,7 @@ mod refresh;
 mod refs;
 mod registry;
 mod retry;
+mod rex_backend;
 mod route;
 #[cfg(test)]
 #[path = "tests/scenario_test.rs"]

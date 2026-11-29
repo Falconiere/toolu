@@ -254,6 +254,8 @@ fn saved_backend_wins_and_legacy_records_keep_their_interpretation() {
   assert_eq!(super::backend(&record, &env).unwrap(), Backend::Herdr);
   record.insert("pane_id".into(), json!("%7"));
   assert_eq!(super::backend(&record, &env).unwrap(), Backend::Tmux);
+  record.insert("pane_id".into(), json!("block:abc"));
+  assert_eq!(super::backend(&record, &env).unwrap(), Backend::Rex);
   record.insert("backend".into(), json!("herdr"));
   assert_eq!(super::backend(&record, &env).unwrap(), Backend::Herdr);
   record.insert("backend".into(), json!("garbage"));
