@@ -6,6 +6,13 @@
 
 * **epic-orchestrator:** read Jira epics through built-in REST and give workers an issue command. Jira credentials now come only from environment variables; jira-cli config and keyring fallbacks were dropped.
 
+## [10.5.0](https://github.com/Falconiere/toolu/compare/v10.4.0...v10.5.0) (2026-11-29)
+
+
+### Features
+
+* **mux:** add Rex as a pinned pane manager ([#929](https://github.com/Falconiere/toolu/issues/929)) ([43e7243](https://github.com/Falconiere/toolu/commit/43e7243078ca4fc1c5619777a3c3772e02a3bea4))
+
 ## [10.4.0](https://github.com/Falconiere/toolu/compare/v10.3.0...v10.4.0) (2026-11-25)
 
 
