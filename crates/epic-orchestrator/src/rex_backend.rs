@@ -27,36 +27,30 @@ fn dispatch(rex: &Rex, call: &Call) -> Result<Reply, RexError> {
 }
 
 fn dispatch_agent(rex: &Rex, call: &Call) -> Option<Result<Reply, RexError>> {
-  Some(match call {
-    Call::Start {
+  use crate::pane_call::AgentCall;
+  let agent = crate::pane_call::as_agent(call)?;
+  Some(match agent {
+    AgentCall::Start {
       kind,
       pane_id,
       args,
-      ..
     } => start(rex, kind, pane_id, args).map(Reply::Object),
-    Call::Prompt { target, text } => prompt(rex, target, text).map(|()| Reply::Object(json!({}))),
-    Call::Read { target } => read(rex, target).map(Reply::Text),
-    Call::SendKeys { target, keys } => send_keys(rex, target, keys).map(Reply::Object),
-    Call::Wait {
+    AgentCall::Prompt { target, text } => {
+      prompt(rex, target, text).map(|()| Reply::Object(json!({})))
+    }
+    AgentCall::Read { target } => read(rex, target).map(Reply::Text),
+    AgentCall::SendKeys { target, keys } => send_keys(rex, target, keys).map(Reply::Object),
+    AgentCall::Wait {
       target,
       until,
       timeout_ms,
-    } => wait(rex, target, until, *timeout_ms).map(|_| Reply::Object(json!({}))),
-    Call::PromptWait {
+    } => wait(rex, target, until, timeout_ms).map(|_| Reply::Object(json!({}))),
+    AgentCall::PromptWait {
       target,
       text,
       until,
       timeout_ms,
-    } => prompt_wait(rex, target, text, until, *timeout_ms).map(|_| Reply::Object(json!({}))),
-    Call::Create { .. }
-    | Call::Remove { .. }
-    | Call::Notify { .. }
-    | Call::WorkspaceList
-    | Call::WorktreeList { .. }
-    | Call::WorktreeOpen { .. }
-    | Call::PaneList { .. }
-    | Call::PaneInfo { .. }
-    | Call::AgentList => return None,
+    } => prompt_wait(rex, target, text, until, timeout_ms).map(|_| Reply::Object(json!({}))),
   })
 }
 
@@ -168,34 +162,28 @@ fn create(
   base: Option<&String>,
   label: Option<&String>,
 ) -> Result<Value, RexError> {
-  let missing = |field: &str| RexError {
-    code: "worktree_not_found",
-    message: format!("worktree.create needs {field}"),
-  };
-  let cwd = cwd.map(String::as_str).ok_or_else(|| missing("cwd"))?;
-  let branch = branch
-    .map(String::as_str)
-    .ok_or_else(|| missing("branch"))?;
-  let base = base.map(String::as_str).ok_or_else(|| missing("base"))?;
-  let label = label.map(String::as_str).ok_or_else(|| missing("label"))?;
+  let fields =
+    crate::pane_call::new_worktree(cwd, branch, base, label).map_err(|message| RexError {
+      code: "worktree_not_found",
+      message,
+    })?;
   rex
-    .create_worktree(Path::new(cwd), branch, base, label)
+    .create_worktree(
+      Path::new(fields.cwd),
+      fields.branch,
+      fields.base,
+      fields.label,
+    )
     .map(|worktree| worktree.to_value())
 }
 
 fn list_worktrees(rex: &Rex, cwd: &str) -> Result<Value, RexError> {
   let rows = rex.list_worktrees(Path::new(cwd))?;
-  let worktrees: Vec<Value> = rows
+  let rows = rows
     .into_iter()
-    .map(|row| {
-      json!({
-        "branch": row.branch,
-        "path": row.path,
-        "open_workspace_id": row.open_workspace_id,
-      })
-    })
+    .map(|row| (row.branch, row.path, row.open_workspace_id))
     .collect();
-  Ok(json!({"worktrees": worktrees}))
+  Ok(crate::pane_call::worktree_rows(rows))
 }
 
 fn pane_list(rex: &Rex, workspace_id: &str) -> Result<Value, RexError> {
@@ -232,9 +220,11 @@ fn listed_row(
     .strip_prefix("toolu-")
     .filter(|name| !name.is_empty())?;
   let kind = parse_host_kind(foreground)?;
-  let status = match toolu_mux::status::derive(foreground, screen) {
-    AgentStatus::Blocked => AgentStatus::Blocked,
-    _ => AgentStatus::Idle,
+  let derived = toolu_mux::status::derive(foreground, screen);
+  let status = if derived == AgentStatus::Blocked {
+    AgentStatus::Blocked
+  } else {
+    AgentStatus::Idle
   };
   Some(json!({
     "name": name,
@@ -252,23 +242,14 @@ fn wait(
   until: &[String],
   timeout_ms: u64,
 ) -> Result<AgentStatus, RexError> {
+  let block = block_of(rex, target)?;
   let wanted: Vec<AgentStatus> = until
     .iter()
-    .filter_map(|status| parse_status(status))
+    .filter_map(|status| crate::pane_call::parse_status(status))
     .collect();
   rex
-    .wait(target, &wanted, Duration::from_millis(timeout_ms))
+    .wait(&block, &wanted, Duration::from_millis(timeout_ms))
     .map_err(agent_scoped)
-}
-
-fn parse_status(status: &str) -> Option<AgentStatus> {
-  match status {
-    "idle" => Some(AgentStatus::Idle),
-    "working" => Some(AgentStatus::Working),
-    "blocked" => Some(AgentStatus::Blocked),
-    "done" => Some(AgentStatus::Done),
-    _ => None,
-  }
 }
 
 fn agent_scoped(err: RexError) -> RexError {

@@ -13,7 +13,7 @@ use super::Rex;
 const PATH: &str = "/usr/bin:/bin:/opt/homebrew/bin";
 
 struct World {
-  dir: tempfile::TempDir,
+  _dir: tempfile::TempDir,
   client: Rex,
   repo: PathBuf,
   child: std::process::Child,
@@ -58,7 +58,7 @@ impl World {
     let repo = dir.path().join("repo");
     std::fs::create_dir(&repo).unwrap();
     World {
-      dir,
+      _dir: dir,
       client: Rex::new(&env),
       repo,
       child,
@@ -80,7 +80,6 @@ impl Drop for World {
   fn drop(&mut self) {
     let _killed = self.child.kill();
     let _reaped = self.child.wait();
-    let _kept = &self.dir;
   }
 }
 
@@ -175,18 +174,19 @@ fn a_worktree_is_created_listed_and_removed() {
     .unwrap();
   assert!(Path::new(&worktree.path).is_dir());
   assert!(worktree.pane_id.starts_with("block:"));
-  let rows = client.list_worktrees(&world.repo).unwrap();
-  let row = rows
-    .iter()
+  let open = client
+    .list_worktrees(&world.repo)
+    .unwrap()
+    .into_iter()
     .find(|row| row.branch == "feature")
     .expect("feature worktree listed");
   assert_eq!(
-    row.open_workspace_id.as_deref(),
+    open.open_workspace_id.as_deref(),
     Some(worktree.workspace_id.as_str())
   );
   client
     .remove_worktree(&worktree.workspace_id, true)
     .unwrap();
-  assert!(!client.session_exists(&worktree.workspace_id));
-  assert!(!Path::new(&worktree.path).exists());
+  let gone = !client.session_exists(&worktree.workspace_id) && !Path::new(&worktree.path).exists();
+  assert!(gone, "worktree session and directory should both be gone");
 }

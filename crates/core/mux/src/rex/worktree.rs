@@ -3,9 +3,9 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-use toolu_runtime::process::{Spec, run};
 
-use super::{Rex, RexError, TIMEOUT};
+use super::{Rex, RexError};
+use crate::git_worktree;
 
 /// A worktree row, as `worktree.list` returns it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,19 +53,8 @@ impl Rex {
     base: &str,
     label: &str,
   ) -> Result<Worktree, RexError> {
-    let raw = cwd.join("..").join(label);
-    self.git(
-      cwd,
-      &[
-        "worktree",
-        "add",
-        &raw.to_string_lossy(),
-        "-b",
-        branch,
-        base,
-      ],
-    )?;
-    let path = std::fs::canonicalize(&raw).map_err(|err| RexError::new("git", format!("{err}")))?;
+    let path = git_worktree::add(&self.env, cwd, branch, base, label)
+      .map_err(|err| RexError::new("git", err))?;
     self.open_session_at(&path, label)
   }
 
@@ -95,12 +84,7 @@ impl Rex {
       err
     })?;
     self.kill_session(workspace_id)?;
-    let mut args = vec!["worktree", "remove"];
-    if force {
-      args.push("--force");
-    }
-    args.push(&path);
-    self.git(Path::new(&path), &args).map(|_| ())
+    git_worktree::remove(&self.env, &path, force).map_err(|err| RexError::new("git", err))
   }
 
   /// The worktrees of the repository at `cwd`, with their open sessions.
@@ -108,7 +92,8 @@ impl Rex {
   /// # Errors
   /// git or Rex fails.
   pub fn list_worktrees(&self, cwd: &Path) -> Result<Vec<WorktreeRow>, RexError> {
-    let text = self.git(cwd, &["worktree", "list", "--porcelain"])?;
+    let text = git_worktree::run_git(&self.env, cwd, &["worktree", "list", "--porcelain"])
+      .map_err(|err| RexError::new("git", err))?;
     Ok(
       text
         .split("\n\n")
@@ -128,17 +113,11 @@ impl Rex {
   }
 
   fn parse_worktree_block(&self, block: &str) -> Option<WorktreeRow> {
-    let path = block
-      .lines()
-      .find_map(|line| line.strip_prefix("worktree "))?;
-    let branch = block
-      .lines()
-      .find_map(|line| line.strip_prefix("branch "))
-      .map_or("", |rest| rest.trim_start_matches("refs/heads/"));
+    let (path, branch) = git_worktree::porcelain(block)?;
     Some(WorktreeRow {
-      branch: branch.to_owned(),
-      path: path.to_owned(),
-      open_workspace_id: self.session_for_path(path),
+      branch,
+      path: path.clone(),
+      open_workspace_id: self.session_for_path(&path),
     })
   }
 
@@ -151,23 +130,6 @@ impl Rex {
         .is_ok_and(|dir| same_path(&dir, path))
     })
   }
-
-  fn git(&self, cwd: &Path, args: &[&str]) -> Result<String, RexError> {
-    let mut command = vec![
-      "git".to_owned(),
-      "-C".to_owned(),
-      cwd.to_string_lossy().into_owned(),
-    ];
-    command.extend(args.iter().map(|arg| (*arg).to_owned()));
-    let mut spec = Spec::new(command);
-    spec.env = Some(self.env.clone());
-    spec.timeout = TIMEOUT;
-    let output = run(&spec).map_err(|err| RexError::new("git", format!("{err:?}")))?;
-    if output.exit_code != 0 {
-      return Err(RexError::new("git", output.stderr.trim().to_owned()));
-    }
-    Ok(output.stdout.trim().to_owned())
-  }
 }
 
 fn same_path(left: &str, right: &str) -> bool {
@@ -179,17 +141,7 @@ fn same_path(left: &str, right: &str) -> bool {
 
 /// A Rex session label for a worktree label.
 pub fn session_name_for(label: &str) -> String {
-  let safe: String = label
-    .chars()
-    .map(|ch| {
-      if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
-        ch
-      } else {
-        '-'
-      }
-    })
-    .collect();
-  format!("toolu-{safe}")
+  git_worktree::session_label(label)
 }
 
 #[cfg(test)]

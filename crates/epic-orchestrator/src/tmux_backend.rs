@@ -44,42 +44,34 @@ fn dispatch(tmux: &Tmux, call: &Call) -> Result<Reply, TmuxError> {
 
 /// Calls whose `target` is a worker's pane id, or `None` for every other call.
 fn dispatch_agent(tmux: &Tmux, call: &Call) -> Option<Result<Reply, TmuxError>> {
-  Some(match call {
-    Call::Start {
+  use crate::pane_call::AgentCall;
+  let agent = crate::pane_call::as_agent(call)?;
+  Some(match agent {
+    AgentCall::Start {
       kind,
       pane_id,
       args,
-      ..
     } => start(tmux, kind, pane_id, args).map(Reply::Object),
-    Call::Prompt { target, text } => tmux
+    AgentCall::Prompt { target, text } => tmux
       .prompt(target, text)
       .map(|()| Reply::Object(json!({})))
       .map_err(agent_scoped),
-    Call::Read { target } => tmux
+    AgentCall::Read { target } => tmux
       .capture(target, 15)
       .map(Reply::Text)
       .map_err(agent_scoped),
-    Call::SendKeys { target, keys } => send_keys(tmux, target, keys).map(Reply::Object),
-    Call::Wait {
+    AgentCall::SendKeys { target, keys } => send_keys(tmux, target, keys).map(Reply::Object),
+    AgentCall::Wait {
       target,
       until,
       timeout_ms,
-    } => wait(tmux, target, until, *timeout_ms).map(|_| Reply::Object(json!({}))),
-    Call::PromptWait {
+    } => wait(tmux, target, until, timeout_ms).map(|_| Reply::Object(json!({}))),
+    AgentCall::PromptWait {
       target,
       text,
       until,
       timeout_ms,
-    } => prompt_wait(tmux, target, text, until, *timeout_ms).map(|_| Reply::Object(json!({}))),
-    Call::Create { .. }
-    | Call::Remove { .. }
-    | Call::Notify { .. }
-    | Call::WorkspaceList
-    | Call::WorktreeList { .. }
-    | Call::WorktreeOpen { .. }
-    | Call::PaneList { .. }
-    | Call::PaneInfo { .. }
-    | Call::AgentList => return None,
+    } => prompt_wait(tmux, target, text, until, timeout_ms).map(|_| Reply::Object(json!({}))),
   })
 }
 
@@ -175,34 +167,28 @@ fn create(
   base: Option<&String>,
   label: Option<&String>,
 ) -> Result<Value, TmuxError> {
-  let missing = |field: &str| TmuxError {
-    code: "worktree_not_found",
-    message: format!("worktree.create needs {field}"),
-  };
-  let cwd = cwd.map(String::as_str).ok_or_else(|| missing("cwd"))?;
-  let branch = branch
-    .map(String::as_str)
-    .ok_or_else(|| missing("branch"))?;
-  let base = base.map(String::as_str).ok_or_else(|| missing("base"))?;
-  let label = label.map(String::as_str).ok_or_else(|| missing("label"))?;
+  let fields =
+    crate::pane_call::new_worktree(cwd, branch, base, label).map_err(|message| TmuxError {
+      code: "worktree_not_found",
+      message,
+    })?;
   tmux
-    .create_worktree(Path::new(cwd), branch, base, label)
+    .create_worktree(
+      Path::new(fields.cwd),
+      fields.branch,
+      fields.base,
+      fields.label,
+    )
     .map(|worktree| worktree.to_value())
 }
 
 fn list_worktrees(tmux: &Tmux, cwd: &str) -> Result<Value, TmuxError> {
   let rows = tmux.list_worktrees(Path::new(cwd))?;
-  let worktrees: Vec<Value> = rows
+  let rows = rows
     .into_iter()
-    .map(|row| {
-      json!({
-        "branch": row.branch,
-        "path": row.path,
-        "open_workspace_id": row.open_workspace_id,
-      })
-    })
+    .map(|row| (row.branch, row.path, row.open_workspace_id))
     .collect();
-  Ok(json!({"worktrees": worktrees}))
+  Ok(crate::pane_call::worktree_rows(rows))
 }
 
 fn pane_list(tmux: &Tmux, workspace_id: &str) -> Result<Value, TmuxError> {
@@ -254,21 +240,11 @@ fn wait(
 ) -> Result<AgentStatus, TmuxError> {
   let wanted: Vec<AgentStatus> = until
     .iter()
-    .filter_map(|status| parse_status(status))
+    .filter_map(|status| crate::pane_call::parse_status(status))
     .collect();
   tmux
     .wait(target, &wanted, Duration::from_millis(timeout_ms))
     .map_err(agent_scoped)
-}
-
-fn parse_status(status: &str) -> Option<AgentStatus> {
-  match status {
-    "idle" => Some(AgentStatus::Idle),
-    "working" => Some(AgentStatus::Working),
-    "blocked" => Some(AgentStatus::Blocked),
-    "done" => Some(AgentStatus::Done),
-    _ => None,
-  }
 }
 
 /// A target the caller treats as an agent name reports `pane_not_found` as

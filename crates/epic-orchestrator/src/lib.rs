@@ -115,6 +115,7 @@ mod note;
 mod notify;
 mod notify_notice;
 mod outbox_flush;
+mod pane_call;
 mod paths;
 #[cfg(test)]
 #[path = "tests/peer_fixture_test.rs"]

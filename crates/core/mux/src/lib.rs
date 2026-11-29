@@ -8,6 +8,7 @@
 pub mod backend;
 /// Reachability probes for herdr, tmux, and rex.
 pub mod detect;
+mod git_worktree;
 /// The Rex driver: sessions, blocks and worktrees.
 pub mod rex;
 /// The capture-pane fallback for `agent_status`.
@@ -19,7 +20,7 @@ mod test_support;
 pub mod tmux;
 
 pub use backend::{Backend, resolve};
-pub use detect::{herdr_reachable, rex_available, session_name, socket_path, tmux_available};
+pub use detect::{herdr_reachable, session_name, socket_path, tmux_available};
 pub use toolu_runtime::config::multiplexer::Multiplexer;
 
 /// This crate's layer in `tooling/conventions/guardrails/rust/layers.json`.

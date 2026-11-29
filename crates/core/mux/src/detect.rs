@@ -40,7 +40,7 @@ pub fn tmux_available(env: &Env) -> bool {
 
 /// Whether a `rex` binary is on `PATH`.
 #[must_use]
-pub fn rex_available(env: &Env) -> bool {
+pub(crate) fn rex_available(env: &Env) -> bool {
   tool_available("rex", env)
 }
 

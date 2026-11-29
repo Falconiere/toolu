@@ -11,11 +11,14 @@ mod worktree;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use serde_json::Value;
 use toolu_runtime::env::Env;
 use toolu_runtime::process::{Spec, run};
 
 use crate::status::{self, AgentStatus};
+use parse::{
+  Foreground, as_pane, block_id_from_created, exit_error, first_block as parse_first_block,
+  foreground_of, last_lines, rex_key, session_labels,
+};
 
 pub use worktree::{Worktree, WorktreeRow, session_name_for};
 
@@ -197,7 +200,7 @@ impl Rex {
     let text = self
       .run(&["block", "ls", "-s", name, "--json"])
       .map_err(|err| as_pane(name, err))?;
-    first_block(&text)
+    parse_first_block(&text)
   }
 
   fn foreground(&self, block: &str) -> Result<Foreground, RexError> {
@@ -312,132 +315,8 @@ impl Rex {
   }
 }
 
-/// The foreground program Rex reports for a block.
-struct Foreground {
-  name: String,
-  pid: u32,
-  cwd: String,
-}
-
-fn exit_error(status: i32, stderr: &str, stdout: &str) -> RexError {
-  let message = if stderr.trim().is_empty() {
-    stdout.trim()
-  } else {
-    stderr.trim()
-  };
-  let code = match status {
-    3 => "not_found",
-    4 => "unreachable",
-    _ => "rex",
-  };
-  RexError::new(code, message.to_owned())
-}
-
-fn as_pane(target: &str, err: RexError) -> RexError {
-  if err.code == "not_found" {
-    return RexError::new(
-      "pane_not_found",
-      format!("no pane for {target}: {}", err.message),
-    );
-  }
-  err
-}
-
-/// Rex key name for a tmux-style or engine key name.
-fn rex_key(key: &str) -> &str {
-  match key {
-    "enter" | "Enter" | "Return" | "C-m" => "enter",
-    "esc" | "escape" | "Escape" => "escape",
-    "C-c" | "ctrl-c" => "ctrl+c",
-    other => other,
-  }
-}
-
-fn last_lines(text: &str, lines: usize) -> String {
-  let kept: Vec<&str> = text.lines().rev().take(lines).collect();
-  kept.into_iter().rev().collect::<Vec<_>>().join("\n")
-}
-
-fn parse_json(text: &str) -> Result<Value, RexError> {
-  serde_json::from_str(text).map_err(|err| {
-    RexError::new(
-      "rex",
-      format!(
-        "JSON: {err}: {}",
-        text.chars().take(200).collect::<String>()
-      ),
-    )
-  })
-}
-
-pub(crate) fn block_id_from_created(text: &str) -> Result<String, RexError> {
-  let value = parse_json(text)?;
-  value
-    .pointer("/initial_windows/0/block_ids/0")
-    .and_then(Value::as_str)
-    .map(str::to_owned)
-    .ok_or_else(|| RexError::new("rex", "session JSON has no block id"))
-}
-
-pub(crate) fn session_labels(text: &str) -> Result<Vec<String>, RexError> {
-  let value = parse_json(text)?;
-  let rows = value
-    .get("sessions")
-    .and_then(Value::as_array)
-    .ok_or_else(|| RexError::new("rex", "session list has no sessions array"))?;
-  Ok(
-    rows
-      .iter()
-      .filter_map(|row| row.get("label").and_then(Value::as_str).map(str::to_owned))
-      .collect(),
-  )
-}
-
-pub(crate) fn first_block(text: &str) -> Result<(String, String), RexError> {
-  let value = parse_json(text)?;
-  let row = value
-    .get("blocks")
-    .and_then(Value::as_array)
-    .and_then(|rows| rows.first())
-    .ok_or_else(|| RexError::new("pane_not_found", "session has no block"))?;
-  let id = row
-    .get("block_id")
-    .and_then(Value::as_str)
-    .ok_or_else(|| RexError::new("rex", "block list has no block id"))?;
-  let label = row.get("label").and_then(Value::as_str).unwrap_or("");
-  Ok((id.to_owned(), label.to_owned()))
-}
-
-fn foreground_of(text: &str) -> Result<Foreground, RexError> {
-  let value = parse_json(text)?;
-  let node = value
-    .get("foreground")
-    .or_else(|| value.get("child"))
-    .ok_or_else(|| RexError::new("rex", "process JSON has no foreground"))?;
-  let pid = node
-    .get("pid")
-    .and_then(Value::as_u64)
-    .and_then(|pid| u32::try_from(pid).ok())
-    .ok_or_else(|| RexError::new("rex", "process JSON has no pid"))?;
-  Ok(Foreground {
-    name: node
-      .get("name")
-      .and_then(Value::as_str)
-      .unwrap_or("")
-      .to_owned(),
-    pid,
-    cwd: node
-      .get("cwd")
-      .and_then(Value::as_str)
-      .unwrap_or("")
-      .to_owned(),
-  })
-}
+mod parse;
 
 #[cfg(test)]
-#[path = "tests/parse_test.rs"]
-mod parse_tests;
-
-#[cfg(test)]
-#[path = "tests/live_test.rs"]
+#[path = "tests/rex_live_test.rs"]
 mod live_tests;

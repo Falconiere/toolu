@@ -2,8 +2,9 @@ use serde_json::Value;
 use toolu_runtime::env::Env;
 use toolu_runtime::process::{Spec, run};
 
-use super::{agent_scoped, execute, host_binary, parse_status};
+use super::{agent_scoped, execute, host_binary};
 use crate::herdr::Call;
+use crate::pane_call::parse_status;
 use toolu_mux::status::AgentStatus;
 use toolu_mux::tmux::{Tmux, TmuxError};
 
