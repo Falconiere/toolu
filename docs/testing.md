@@ -18,10 +18,9 @@ Linux resource checks measure the static `x86_64-unknown-linux-musl` release shi
 
 A test spawns the real thing: the built `toolu` (`env!("CARGO_BIN_EXE_toolu")` in `crates/cli/tests`), `git`, `npm`, `node`, `ast-grep` or a host CLI. It runs against real temporary repositories, homes and config roots. There are no mocking crates (cargo-deny bans them) and no `#[ignore]` (the guardrails reject it). A tool a test needs is installed in CI; a test that cannot find it fails rather than skips.
 
-The `toolu-mux` integration tests use real isolated tmux sockets and temporary
-Git repositories. Keep tmux on `PATH`; hc and relay services are not test
-prerequisites. Fleet tests use bounded loopback HTTP servers independently of
-remote worker execution.
+The `toolu-mux` integration tests use isolated tmux and Rex servers and temporary
+Git repositories. Keep `tmux` and `rex` on `PATH`. Fleet tests use bounded
+loopback HTTP servers independently of remote worker execution.
 
 ## Where tests live
 
