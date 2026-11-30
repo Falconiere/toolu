@@ -6,6 +6,8 @@
 //! plain `git worktree` calls, so the engines parse the same `result` objects
 //! they already parse for herdr and tmux.
 
+mod prompt;
+mod screen;
 mod worktree;
 
 use std::path::Path;
@@ -254,11 +256,13 @@ impl Rex {
   /// # Errors
   /// The block is missing or Rex fails.
   pub fn send_literal(&self, block: &str, text: &str) -> Result<(), RexError> {
+    self.type_text(block, text)?;
+    self.send_keys(block, &["enter"])
+  }
+
+  fn type_text(&self, block: &str, text: &str) -> Result<(), RexError> {
     self
       .run(&["send", "-b", block, "--", text])
-      .map_err(|err| as_pane(block, err))?;
-    self
-      .run(&["send-key", "-b", block, "enter"])
       .map(|_| ())
       .map_err(|err| as_pane(block, err))
   }
@@ -304,14 +308,6 @@ impl Rex {
       return Err(RexError::new("agent_not_ready", "empty command"));
     }
     self.send_literal(block, &argv.join(" "))
-  }
-
-  /// Send `text` to the agent in `block`, then Enter.
-  ///
-  /// # Errors
-  /// The block is missing or Rex fails.
-  pub fn prompt(&self, block: &str, text: &str) -> Result<(), RexError> {
-    self.send_literal(block, text)
   }
 
   /// The fallback status of `block`.
