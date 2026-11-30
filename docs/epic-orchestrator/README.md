@@ -31,7 +31,7 @@ Requires `delivery-flow` and its `toolu`, `toolu-review`, `pr-babysit`, and `bra
 ## Local workers
 
 Workers run on this machine through Herdr, tmux, or Rex. Auto selection prefers
-reachable Herdr, then tmux. Rex runs only when `multiplexer` is `rex`. Explicit selections stay pinned. Local launches,
+reachable Herdr, then tmux. Rex runs only when `multiplexer` is `rex`. The registry saves the selected backend for engine restarts. Rex worker records retain the session and root block IDs, so a display-label change preserves the worker address. Local launches,
 reports, notifications, answers, recovery and cleanup retain their existing
 contracts. The read-only fleet dashboard and peer HTTP views remain available.
 

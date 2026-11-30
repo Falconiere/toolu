@@ -5,7 +5,10 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::Duration;
 
+mod multiplexer;
+
 use clap::ArgMatches;
+use multiplexer::engine_env;
 use serde_json::{Value, json};
 use toolu_engine::babysit::BabysitTick;
 use toolu_protocol::exit::Exit;
@@ -165,25 +168,8 @@ pub(crate) fn detach_engine(env: &Env) -> Result<(), String> {
     "epic".to_owned(),
     "engine".to_owned(),
   ]);
-  spec.env = Some(with_configured_multiplexer(env));
+  spec.env = Some(engine_env(env)?);
   detach(&spec).map(|_| ()).map_err(|err| format!("{err:?}"))
-}
-
-/// `env` with `TOOLU_EPIC_MULTIPLEXER` set from the `multiplexer` config key,
-/// unless the caller already pinned one. The new engine process then resolves
-/// its herdr/tmux backend from this env alone, with no config file re-read.
-fn with_configured_multiplexer(env: &Env) -> Env {
-  if env.get("TOOLU_EPIC_MULTIPLEXER").is_some() {
-    return env.clone();
-  }
-  let roots = Roots::new(env.clone(), None);
-  let loaded = load::load(&roots, None);
-  let Ok(multiplexer) = toolu_runtime::config::multiplexer::Multiplexer::parse(&loaded) else {
-    return env.clone();
-  };
-  env
-    .clone()
-    .with("TOOLU_EPIC_MULTIPLEXER", multiplexer.as_str())
 }
 
 /// How long `engine --replace` waits for the old engine's running effect.
@@ -242,8 +228,10 @@ pub(crate) fn start(matches: &ArgMatches, env: &Env) -> Outcome {
     return failed("toolu epic start", &err);
   }
   // The settings first: a registered epic never runs without them.
-  let saved = crate::epics::write_launch_settings(Path::new(dir), settings)
-    .and_then(|()| register(&paths, dir));
+  let saved = crate::epics::write_launch_settings(Path::new(dir), settings).and_then(|()| {
+    let backend = toolu_mux::backend::configured(&engine_env(env)?)?;
+    register(&paths, dir, backend)
+  });
   if let Err(err) = saved {
     return failed("toolu epic start", &err);
   }
@@ -257,19 +245,33 @@ pub(crate) fn start(matches: &ArgMatches, env: &Env) -> Outcome {
 }
 
 /// Add an epic directory to the registry once.
-pub(crate) fn register(paths: &Paths, state_dir: &str) -> Result<(), String> {
+pub(crate) fn register(
+  paths: &Paths,
+  state_dir: &str,
+  backend: toolu_mux::Backend,
+) -> Result<(), String> {
   crate::launch::record::require_local_state(Path::new(state_dir))?;
   crate::launch::record::require_local_registry(paths)?;
-  crate::registry::update(paths, || register_locked(paths, state_dir))
+  crate::registry::update(paths, || register_locked(paths, state_dir, backend))
 }
 
-fn register_locked(paths: &Paths, state_dir: &str) -> Result<(), String> {
+fn register_locked(
+  paths: &Paths,
+  state_dir: &str,
+  backend: toolu_mux::Backend,
+) -> Result<(), String> {
   let mut current = crate::registry::read(paths)?;
   let mut epics = current
     .get("epics")
     .and_then(Value::as_array)
     .cloned()
     .unwrap_or_default();
+  if epics.is_empty() || current.get("multiplexer").is_none() {
+    current
+      .as_object_mut()
+      .ok_or("invalid registry")?
+      .insert("multiplexer".into(), json!(backend.name()));
+  }
   let present = epics
     .iter()
     .any(|row| row.get("state_dir").and_then(Value::as_str) == Some(state_dir));

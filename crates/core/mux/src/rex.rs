@@ -16,8 +16,8 @@ use toolu_runtime::process::{Spec, run};
 
 use crate::status::{self, AgentStatus};
 use parse::{
-  Foreground, as_pane, block_id_from_created, exit_error, first_block as parse_first_block,
-  foreground_of, last_lines, rex_key, session_labels,
+  Foreground, address_from_created, as_pane, exit_error, first_block as parse_first_block,
+  foreground_of, last_lines, rex_key, sessions,
 };
 
 pub use worktree::{Worktree, WorktreeRow, session_name_for};
@@ -40,6 +40,15 @@ impl RexError {
   }
 }
 
+/// An engine must address workers independently of the Rex pane that started it.
+pub fn unscoped_env(env: &Env) -> Env {
+  Env::from_pairs(
+    env
+      .vars()
+      .filter(|(key, _)| !matches!(*key, "REX_BLOCK" | "REX_SESSION")),
+  )
+}
+
 /// A Rex client bound to one server address.
 pub struct Rex {
   /// The `-S` address, or `None` for the default server.
@@ -60,7 +69,7 @@ impl Rex {
   pub fn new(env: &Env) -> Rex {
     Rex {
       server: env.get("TOOLU_EPIC_REX_SERVER").map(str::to_owned),
-      env: env.clone(),
+      env: unscoped_env(env),
     }
   }
 
@@ -96,8 +105,8 @@ impl Rex {
   #[must_use]
   pub fn session_exists(&self, name: &str) -> bool {
     self
-      .list_sessions()
-      .is_ok_and(|names| names.iter().any(|label| label == name))
+      .session_rows()
+      .is_ok_and(|rows| rows.iter().any(|(id, label)| id == name || label == name))
   }
 
   /// Every session label.
@@ -105,7 +114,21 @@ impl Rex {
   /// # Errors
   /// Rex fails or its listing is not the expected JSON.
   pub fn list_sessions(&self) -> Result<Vec<String>, RexError> {
-    session_labels(&self.run(&["ls", "--json"])?)
+    Ok(
+      self
+        .session_rows()?
+        .into_iter()
+        .map(|(_, label)| label)
+        .collect(),
+    )
+  }
+
+  /// Immutable session IDs and their current display labels.
+  ///
+  /// # Errors
+  /// Rex fails or returns malformed session data.
+  pub fn session_rows(&self) -> Result<Vec<(String, String)>, RexError> {
+    sessions(&self.run(&["ls", "--json"])?)
   }
 
   /// Create session `name` in `cwd` and return its root block id.
@@ -113,6 +136,10 @@ impl Rex {
   /// # Errors
   /// The label already exists or Rex fails.
   pub fn create_session(&self, name: &str, cwd: &Path) -> Result<String, RexError> {
+    self.create_address(name, cwd).map(|(_, block)| block)
+  }
+
+  fn create_address(&self, name: &str, cwd: &Path) -> Result<(String, String), RexError> {
     if self.session_exists(name) {
       return Err(RexError::new(
         "workspace_exists",
@@ -130,10 +157,10 @@ impl Rex {
       "--window",
       "main",
     ])?;
-    let block = block_id_from_created(&created)?;
+    let (session, block) = address_from_created(&created)?;
     let stored = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
     self.remember_dir(&block, &stored)?;
-    Ok(block)
+    Ok((session, block))
   }
 
   /// Kill the session labeled `name`, ignoring a missing session.
@@ -141,10 +168,10 @@ impl Rex {
   /// # Errors
   /// Rex fails for a reason other than the session being absent.
   pub fn kill_session(&self, name: &str) -> Result<(), RexError> {
-    if !self.session_exists(name) {
-      return Ok(());
+    match self.run(&["kill", name]) {
+      Err(err) if err.code == "not_found" => Ok(()),
+      result => result.map(|_| ()),
     }
-    self.run(&["kill", name]).map(|_| ())
   }
 
   /// Store `dir` on `block` so a later `cd` does not hide the start directory.
@@ -193,6 +220,15 @@ impl Rex {
   /// The block is missing or Rex fails.
   pub fn foreground_name(&self, block: &str) -> Result<String, RexError> {
     Ok(self.foreground(block)?.name)
+  }
+
+  /// Candidate foreground executable names in invocation order: argv0, process name, invoked path basename.
+  ///
+  /// # Errors
+  /// The block is missing or Rex fails.
+  pub fn foreground_names(&self, block: &str) -> Result<[String; 3], RexError> {
+    let fg = self.foreground(block)?;
+    Ok([fg.argv0, fg.name, fg.invoked_as])
   }
 
   /// `(block id, label)` of the first block in session `name`.

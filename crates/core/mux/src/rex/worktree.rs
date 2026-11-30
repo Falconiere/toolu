@@ -14,7 +14,7 @@ pub struct WorktreeRow {
   pub branch: String,
   /// The worktree path.
   pub path: String,
-  /// The Rex session label, when one is open for this worktree.
+  /// The immutable Rex session ID, when one is open for this worktree.
   pub open_workspace_id: Option<String>,
 }
 
@@ -23,7 +23,7 @@ pub struct WorktreeRow {
 pub struct Worktree {
   /// The worktree path.
   pub path: String,
-  /// The Rex session label (the workspace id).
+  /// The immutable Rex session ID (the workspace id).
   pub workspace_id: String,
   /// The root block id (the root pane).
   pub pane_id: String,
@@ -104,10 +104,10 @@ impl Rex {
 
   fn open_session_at(&self, path: &Path, label: &str) -> Result<Worktree, RexError> {
     let session = session_name_for(label);
-    let pane_id = self.create_session(&session, path)?;
+    let (workspace_id, pane_id) = self.create_address(&session, path)?;
     Ok(Worktree {
       path: path.to_string_lossy().into_owned(),
-      workspace_id: session,
+      workspace_id,
       pane_id,
     })
   }
@@ -123,8 +123,8 @@ impl Rex {
 
   /// The session whose recorded start directory is `path`.
   fn session_for_path(&self, path: &str) -> Option<String> {
-    let names = self.list_sessions().ok()?;
-    names.into_iter().find(|name| {
+    let rows = self.session_rows().ok()?;
+    rows.into_iter().map(|(id, _)| id).find(|name| {
       self
         .session_cwd(name)
         .is_ok_and(|dir| same_path(&dir, path))
@@ -139,7 +139,7 @@ fn same_path(left: &str, right: &str) -> bool {
   }
 }
 
-/// A Rex session label for a worktree label.
+/// A immutable Rex session ID for a worktree label.
 pub fn session_name_for(label: &str) -> String {
   git_worktree::session_label(label)
 }

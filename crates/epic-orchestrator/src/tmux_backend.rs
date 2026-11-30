@@ -211,15 +211,16 @@ fn agent_list(tmux: &Tmux) -> Result<Value, TmuxError> {
 fn agent_row(tmux: &Tmux, session: &str) -> Option<Value> {
   let pane_id = tmux.first_pane(session).ok()?;
   let cwd = tmux.session_cwd(session).ok()?;
-  let status = tmux.pane_status(&pane_id).unwrap_or(AgentStatus::Unknown);
-  let name = session.strip_prefix("toolu-").unwrap_or(session);
-  Some(json!({
-    "name": name,
-    "pane_id": pane_id,
-    "cwd": cwd,
-    "agent_status": status.as_str(),
-    "terminal_title_stripped": Value::Null,
-  }))
+  let name = tmux.foreground_name(&pane_id).ok()?;
+  if !session.starts_with("toolu-") || toolu_mux::status::derive(&name, "") == AgentStatus::Done {
+    return None;
+  }
+  let screen = tmux.capture(&pane_id, 40).unwrap_or_default();
+  let from_name = crate::pane_call::listed_row(session, [name.as_str()], &screen, &pane_id, &cwd);
+  from_name.or_else(|| {
+    let argv0 = tmux.foreground_argv0(&pane_id)?;
+    crate::pane_call::listed_row(session, [argv0.as_str()], &screen, &pane_id, &cwd)
+  })
 }
 
 fn notify(tmux: &Tmux, title: &str, body: &str) -> Result<Value, TmuxError> {

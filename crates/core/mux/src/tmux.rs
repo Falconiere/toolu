@@ -147,6 +147,32 @@ impl Tmux {
     self.pane_field(name, "#{pane_id}")
   }
 
+  /// The foreground command name reported by tmux.
+  ///
+  /// # Errors
+  /// The pane is missing or tmux fails.
+  pub fn foreground_name(&self, pane: &str) -> Result<String, TmuxError> {
+    self.pane_field(pane, "#{pane_current_command}")
+  }
+
+  /// Invocation name of the foreground process group leader, for versioned binaries and launchers.
+  pub fn foreground_argv0(&self, pane: &str) -> Option<String> {
+    let pid = self.pane_pid(pane).ok()?;
+    let ps = |pid: u32, field: &str| {
+      let mut spec = Spec::new(["ps", "-p", &pid.to_string(), "-o", field]);
+      spec.env = Some(self.env.clone());
+      let out = run(&spec).ok()?;
+      (out.exit_code == 0).then_some(out.stdout)
+    };
+    let group = ps(pid, "tpgid=")?.trim().parse().ok()?;
+    let args = ps(group, "args=")?;
+    let first = args.split_whitespace().next()?;
+    std::path::Path::new(first)
+      .file_name()?
+      .to_str()
+      .map(str::to_owned)
+  }
+
   /// The process id of the shell running in `pane`.
   ///
   /// # Errors
@@ -248,7 +274,7 @@ impl Tmux {
   /// # Errors
   /// The pane is missing or tmux fails.
   pub fn pane_status(&self, pane: &str) -> Result<AgentStatus, TmuxError> {
-    let foreground = self.pane_field(pane, "#{pane_current_command}")?;
+    let foreground = self.foreground_name(pane)?;
     let screen = self.capture(pane, 40).unwrap_or_default();
     Ok(status::derive(foreground.trim(), &screen))
   }

@@ -26,6 +26,8 @@ impl World {
     let socket = dir.path().join("tmux.sock");
     let env = Env::from_pairs([
       ("PATH", PATH),
+      ("HOME", dir.path().to_str().unwrap()),
+      ("SHELL", "/bin/sh"),
       ("TOOLU_EPIC_TMUX_SOCKET", socket.to_str().unwrap()),
     ]);
     World {
@@ -238,7 +240,7 @@ fn worktree_list_pane_list_and_agent_list_report_the_open_session() {
 
   let agents = json(&execute(&Call::AgentList, &world.env));
   let rows = agents["agents"].as_array().unwrap();
-  assert!(rows.iter().any(|row| row["name"] == "feature"), "{rows:?}");
+  assert!(rows.is_empty(), "the new session holds a shell: {rows:?}");
 
   let info = Call::PaneInfo {
     pane_id: created["root_pane"]["pane_id"].as_str().unwrap().to_owned(),
@@ -309,4 +311,28 @@ fn status_words_round_trip() {
   assert_eq!(parse_status("blocked"), Some(AgentStatus::Blocked));
   assert_eq!(parse_status("done"), Some(AgentStatus::Done));
   assert_eq!(parse_status("bogus"), None);
+}
+
+#[test]
+fn a_running_host_is_listed_with_its_verified_identity() {
+  let world = World::new();
+  let tmux = world.tmux();
+  let host = world.repo.join("claude");
+  std::os::unix::fs::symlink("/bin/cat", &host).unwrap();
+  tmux.create_session("toolu-worker", &world.repo).unwrap();
+  let pane = tmux.first_pane("toolu-worker").unwrap();
+  tmux.start_agent(&pane, &[host.to_str().unwrap()]).unwrap();
+  let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+  loop {
+    let agents = json(&execute(&Call::AgentList, &world.env));
+    if let Some(row) = agents["agents"].get(0) {
+      assert_eq!(row["agent"], "claude");
+      assert_eq!(row["name"], "worker");
+      assert_eq!(row["pane_id"], pane);
+      assert_eq!(row["agent_status"], "idle");
+      break;
+    }
+    assert!(std::time::Instant::now() < deadline, "{agents}");
+    std::thread::sleep(std::time::Duration::from_millis(40));
+  }
 }

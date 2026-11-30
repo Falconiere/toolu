@@ -1,15 +1,21 @@
-use super::{block_id_from_created, first_block, foreground_of, rex_key, session_labels};
+use super::{address_from_created, first_block, foreground_of, rex_key, sessions};
 
 #[test]
 fn a_created_session_yields_its_root_block() {
-  let text = r#"{"initial_windows":[{"block_ids":["block:abc"]}]}"#;
-  assert_eq!(block_id_from_created(text).unwrap(), "block:abc");
+  let text = r#"{"session_id":"session:a","initial_windows":[{"block_ids":["block:abc"]}]}"#;
+  assert_eq!(
+    address_from_created(text).unwrap(),
+    ("session:a".into(), "block:abc".into())
+  );
 }
 
 #[test]
-fn session_labels_come_from_the_listing() {
+fn sessions_come_from_the_listing() {
   let text = r#"{"sessions":[{"session_id":"session:1","label":"toolu-a"}]}"#;
-  assert_eq!(session_labels(text).unwrap(), vec!["toolu-a".to_owned()]);
+  assert_eq!(
+    sessions(text).unwrap(),
+    vec![("session:1".to_owned(), "toolu-a".to_owned())]
+  );
 }
 
 #[test]
@@ -42,4 +48,13 @@ fn engine_key_names_become_rex_key_names() {
   assert_eq!(rex_key("C-c"), "ctrl+c");
   assert_eq!(rex_key("ctrl+c"), "ctrl+c");
   assert_eq!(rex_key("enter"), "enter");
+}
+
+#[test]
+fn a_versioned_claude_binary_retains_its_launch_identity() {
+  let got = foreground_of(r#"{"foreground":{"pid":9,"name":"2.1.332","path":"/usr/local/share/claude/versions/2.1.332","invoked_path":"/usr/local/bin/claude","argv0":"claude"}}"#).unwrap();
+  assert_eq!(
+    [got.argv0.as_str(), &got.name, &got.invoked_as],
+    ["claude", "2.1.332", "claude"]
+  );
 }

@@ -86,6 +86,8 @@ pub(crate) struct Client {
   /// The resolved backend, cached after the first call so one `Client` does
   /// not flap between herdr and tmux mid-session.
   backend: Option<toolu_mux::Backend>,
+  /// An explicit launch can operate on a graph outside the engine registry.
+  pub(crate) launch_record: Option<PathBuf>,
 }
 
 impl Client {
@@ -140,7 +142,12 @@ impl Client {
       return Ok(crate::tmux_backend::execute(call, env));
     }
     if backend == toolu_mux::Backend::Rex {
-      return Ok(crate::rex_backend::execute(call, env));
+      return Ok(crate::rex_backend::execute(
+        call,
+        env,
+        paths,
+        self.launch_record.as_deref(),
+      ));
     }
     if self.newer {
       return self.cli(paths, env, call);

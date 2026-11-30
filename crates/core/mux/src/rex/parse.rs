@@ -4,7 +4,9 @@ use super::RexError;
 
 /// The foreground program Rex reports for a block.
 pub(super) struct Foreground {
+  pub(super) argv0: String,
   pub(super) name: String,
+  pub(super) invoked_as: String,
   pub(super) pid: u32,
   pub(super) cwd: String,
 }
@@ -60,16 +62,20 @@ fn parse_json(text: &str) -> Result<Value, RexError> {
   })
 }
 
-pub(crate) fn block_id_from_created(text: &str) -> Result<String, RexError> {
+pub(crate) fn address_from_created(text: &str) -> Result<(String, String), RexError> {
   let value = parse_json(text)?;
+  let session = value
+    .get("session_id")
+    .and_then(Value::as_str)
+    .ok_or_else(|| RexError::new("rex", "session JSON has no session id"))?;
   value
     .pointer("/initial_windows/0/block_ids/0")
     .and_then(Value::as_str)
-    .map(str::to_owned)
+    .map(|block| (session.to_owned(), block.to_owned()))
     .ok_or_else(|| RexError::new("rex", "session JSON has no block id"))
 }
 
-pub(crate) fn session_labels(text: &str) -> Result<Vec<String>, RexError> {
+pub(crate) fn sessions(text: &str) -> Result<Vec<(String, String)>, RexError> {
   let value = parse_json(text)?;
   let rows = value
     .get("sessions")
@@ -78,7 +84,12 @@ pub(crate) fn session_labels(text: &str) -> Result<Vec<String>, RexError> {
   Ok(
     rows
       .iter()
-      .filter_map(|row| row.get("label").and_then(Value::as_str).map(str::to_owned))
+      .filter_map(|row| {
+        Some((
+          row.get("session_id")?.as_str()?.to_owned(),
+          row.get("label")?.as_str()?.to_owned(),
+        ))
+      })
       .collect(),
   )
 }
@@ -109,7 +120,17 @@ pub(super) fn foreground_of(text: &str) -> Result<Foreground, RexError> {
     .and_then(Value::as_u64)
     .and_then(|pid| u32::try_from(pid).ok())
     .ok_or_else(|| RexError::new("rex", "process JSON has no pid"))?;
+  let basename = |key| {
+    node
+      .get(key)
+      .and_then(Value::as_str)
+      .and_then(|s| std::path::Path::new(s).file_name()?.to_str())
+      .unwrap_or_default()
+      .to_owned()
+  };
   Ok(Foreground {
+    argv0: basename("argv0"),
+    invoked_as: basename("invoked_path"),
     name: node
       .get("name")
       .and_then(Value::as_str)

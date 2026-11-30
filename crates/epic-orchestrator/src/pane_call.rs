@@ -161,3 +161,43 @@ pub(crate) fn parse_status(status: &str) -> Option<AgentStatus> {
     _ => None,
   }
 }
+// Muse's launcher execs the versioned binary, so even argv0 has the release suffix.
+fn foreground_host(name: &str) -> Option<crate::hosts::HostKind> {
+  static MUSE_RELEASE: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"^muse-bin-[0-9]+\.[0-9]+\.[0-9]+-R[0-9]+(?:\.[0-9]+)?$").ok()
+  });
+  crate::hosts::parse_host_kind(name).or_else(|| {
+    MUSE_RELEASE
+      .as_ref()?
+      .is_match(name)
+      .then_some(crate::hosts::HostKind::Muse)
+  })
+}
+
+/// A launch row. A shell is not an agent. A known host is idle unless blocked.
+pub(crate) fn listed_row<'a>(
+  session: &str,
+  foreground: impl IntoIterator<Item = &'a str>,
+  screen: &str,
+  pane_id: &str,
+  cwd: &str,
+) -> Option<Value> {
+  let name = session
+    .strip_prefix("toolu-")
+    .filter(|name| !name.is_empty())?;
+  let kind = foreground.into_iter().find_map(foreground_host)?;
+  let derived = toolu_mux::status::derive(kind.name(), screen);
+  let status = if derived == AgentStatus::Blocked {
+    AgentStatus::Blocked
+  } else {
+    AgentStatus::Idle
+  };
+  Some(json!({
+    "name": name,
+    "agent": kind.name(),
+    "pane_id": pane_id,
+    "cwd": cwd,
+    "agent_status": status.as_str(),
+    "terminal_title_stripped": Value::Null,
+  }))
+}
