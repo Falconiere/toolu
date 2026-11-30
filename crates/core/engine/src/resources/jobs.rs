@@ -253,8 +253,11 @@ fn acquire_waiting(
     // A zero poll with a bound would spin on the lease store and the journal.
     std::thread::sleep(wait.poll.max(Duration::from_millis(50)));
   };
-  if result.is_err() && !wait.bound.is_zero() {
-    stop_waiting_for_job(root, &request.key)?;
+  if let Err(reason) = &result
+    && !wait.bound.is_zero()
+    && let Err(cleanup) = stop_waiting_for_job(root, &request.key)
+  {
+    return Err(format!("{reason}; job waiter not removed: {cleanup}"));
   }
   result
 }
