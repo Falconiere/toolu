@@ -93,7 +93,6 @@ fn preset_mode(preset: &str, name: &str, guardrail: bool) -> GateMode {
       GateMode::Advise
     }
     ("relaxed", false) => GateMode::Off,
-    (_, false) if name == "qualityGate" => GateMode::Block,
     _ => GateMode::Advise,
   }
 }

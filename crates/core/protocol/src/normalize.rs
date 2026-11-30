@@ -208,11 +208,9 @@ fn grok_view(payload: &HookPayload) -> View<'_> {
   view
 }
 
-/// Cursor names the session `session_id` or `conversation_id`, sends a shell
-/// command at the top level, and sends MCP input as a JSON string.
-fn cursor_view(payload: &CursorPayload) -> View<'_> {
-  let command = payload.command.text();
-  let input = match (&payload.tool_input, command) {
+/// Cursor sends either structured arguments, JSON-encoded arguments, or a top-level shell command.
+pub fn cursor_tool_input(input: Option<&Value>, command: Option<&str>) -> Map<String, Value> {
+  match (input, command) {
     (Some(Value::String(json)), _) => serde_json::from_str(json).ok(),
     (Some(value), _) => value.as_object().cloned(),
     (None, Some(command)) => Some(Map::from_iter([(
@@ -220,13 +218,20 @@ fn cursor_view(payload: &CursorPayload) -> View<'_> {
       Value::from(command),
     )])),
     (None, None) => None,
-  };
+  }
+  .unwrap_or_default()
+}
+
+/// Cursor names the session `session_id` or `conversation_id`, sends a shell
+/// command at the top level, and sends MCP input as a JSON string.
+fn cursor_view(payload: &CursorPayload) -> View<'_> {
+  let command = payload.command.text();
   View {
     session_id: payload.session_id.text().or(payload.conversation_id.text()),
     cwd: payload.cwd.text(),
     call_id: payload.tool_use_id.text(),
     tool_name: payload.tool_name.text().or(command.map(|_| "Shell")),
-    tool_input: input.unwrap_or_default(),
+    tool_input: cursor_tool_input(payload.tool_input.as_ref(), command),
     tool_output: payload.tool_output.as_ref(),
     prompt: payload.prompt.as_ref(),
     start: [None; 3],

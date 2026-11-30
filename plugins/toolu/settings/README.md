@@ -4,41 +4,14 @@ Reusable Claude Code settings fragments plus data files consumed by hooks.
 
 ## Fragments
 
-- `permissions.fragment.json` — sanitized union of permission allowlists/denylists from the source repos. Its `deny` block is deliberately short: `permissions.deny` **overrides** a PreToolUse hook's `ask`, so a rule here silently outranks whatever `gates.<name>.mode` says. Only catastrophic, never-ask-me commands belong in it (`rm -rf /`, `mkfs`, `dd`, `sudo rm`, `chmod 777`); `git push --force` and `node -e` moved to `bash-denylist.txt`, where the gate mode decides whether they deny, ask, or pass. Most repos do not need to merge this at all — toolu writes `Bash(*)`, `Edit`, `Write` into `.claude/settings.local.json` on first run (see `permissions.autoAllow` in `docs/config.md`). This is a **dev-mode merge for the repo checkout**; the `ast-grep` wrapper allow-rules pin the full `plugins/ast-grep/` paths (repo-root and `.claude/worktrees/*` variants) so an untrusted temp/checkout directory with a same-named tail cannot satisfy the allowlist. Installed plugins are governed by Claude Code's own plugin permissions, not this fragment.
+The optional `permissions.fragment.json` contributes an empty permissions object. Existing host rules govern Git and shell access. Plugin installation registers the native hooks.
 
-Hook wiring ships in the plugin manifest (`plugins/toolu/hooks/hooks.json`);
-installing the plugin registers all hooks — no manual settings merge needed.
-
-### Merge into your settings
-
-For the permissions fragment, run from the repo root:
-
-```bash
-jq -s '.[0] * .[1]' ~/.claude/settings.json plugins/toolu/settings/permissions.fragment.json \
-  > ~/.claude/settings.json.new && mv ~/.claude/settings.json.new ~/.claude/settings.json
-```
-
-> Never add a path that contains secrets (e.g. `.env`) to `additionalDirectories`.
-
-## Security note
-
-The settings.json deny matcher is substring-based and unreliable for argv
-shapes like `node -e`, `git push --force`, or `git push origin main`. The
-`bash-commands` PreToolUse gate (`toolu_engine::gates`) performs argv-aware
-enforcement using `bash-denylist.txt`. Both layers must be installed for
-the security model to hold:
-
-- Settings denies catch obvious cases at the matcher layer.
-- `bash-commands` parses the command (no `python3` needed) and applies each
-  rule to every simple command on the line: after `&&`, `;` and pipes, in
-  subshells, behind env prefixes and wrappers such as `sudo`, and inside
-  `bash -c` / `eval`. A line it cannot parse (over the 1 MiB parser cap) is
-  treated as a hit, never as allowed.
+The balanced preset checks credentials, returned text and explicit file accesses. Add custom shell rules and protected paths to the data files below. Rules marked `# strict: ` apply when the relevant gate is set to ask or block. See the [configuration guide](../../../docs/config.md#security-warnings).
 
 ## Data files (read by hooks)
 
 Consumer paths below are relative to the plugin root (`plugins/toolu/`);
-the merge commands above are written for the repo root because cwd matters
+paths in the configuration guide are relative to the repository root
 when you run them.
 
 | File                          | Consumer                                          | Purpose                                                            |

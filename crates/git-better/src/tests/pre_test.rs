@@ -83,7 +83,7 @@ fn a_semantic_commit_or_branch_is_allowed() {
 
 #[test]
 fn a_message_that_is_not_semantic_is_denied_with_a_fix() {
-  let repo = repo(None);
+  let repo = repo(Some(r#"{"gitBetter":{"mode":"block"}}"#));
   let reason = denial(&decide(&repo, "git commit -am 'Fixed stuff.'"));
   assert!(
     reason.starts_with("git-better blocked this command"),
@@ -107,7 +107,7 @@ fn a_message_that_is_not_semantic_is_denied_with_a_fix() {
 
 #[test]
 fn a_new_branch_that_is_not_semantic_is_denied_but_existing_ones_are_not() {
-  let repo = repo(None);
+  let repo = repo(Some(r#"{"gitBetter":{"mode":"block"}}"#));
   let reason = denial(&decide(&repo, "git checkout -b My_Branch"));
   assert!(reason.contains("Branch `My_Branch`:"), "{reason}");
   assert!(reason.contains("  <type>/my-branch"), "{reason}");
@@ -130,7 +130,7 @@ fn a_new_branch_that_is_not_semantic_is_denied_but_existing_ones_are_not() {
 
 #[test]
 fn a_message_file_is_read_from_the_repository() {
-  let repo = repo(None);
+  let repo = repo(Some(r#"{"gitBetter":{"mode":"block"}}"#));
   std::fs::write(repo.root.join("msg.txt"), "fix(x): y\n\nIntent: z\n").unwrap();
   assert_eq!(decide(&repo, "git commit -F msg.txt"), Decision::Allow);
   std::fs::write(repo.root.join("bad.txt"), "fix stuff\n").unwrap();
@@ -188,7 +188,7 @@ fn reused_derived_and_kept_messages_are_left_alone() {
 
 #[test]
 fn wip_is_allowed_only_off_the_base_branch() {
-  let repo = repo(None);
+  let repo = repo(Some(r#"{"gitBetter":{"mode":"block"}}"#));
   denial(&decide(&repo, "git commit -m 'wip: half'"));
   git(&repo.root, &["switch", "-q", "feat/1-x"]);
   assert_eq!(decide(&repo, "git commit -m 'wip: half'"), Decision::Allow);
@@ -206,7 +206,7 @@ fn advise_mode_explains_and_off_mode_checks_nothing() {
 
 #[test]
 fn a_dynamic_directory_or_branch_is_explained_and_a_failure_still_blocks() {
-  let repo = repo(None);
+  let repo = repo(Some(r#"{"gitBetter":{"mode":"block"}}"#));
   let dynamic = advice(&decide(&repo, "git -C \"$D\" commit -m 'fix stuff'"));
   assert!(
     dynamic.contains("the commit message, as its `-C` directory expands at run time"),
@@ -248,7 +248,7 @@ fn config_values_that_cannot_be_read_are_reported_with_the_decision() {
     note,
     "git-better config: gitBetter.mode is not one of block|advise|off; ignored"
   );
-  let reason = denial(&decide(&repo, "git commit -m 'fix stuff'"));
+  let reason = advice(&decide(&repo, "git commit -m 'fix stuff'"));
   assert!(
     reason.ends_with("\ngit-better config: gitBetter.mode is not one of block|advise|off; ignored"),
     "{reason}"

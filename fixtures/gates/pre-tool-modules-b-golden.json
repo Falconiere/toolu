@@ -416,18 +416,18 @@
       "stderr": "",
       "exitCode": 0
     },
-    "quality-gate: git push is denied during a failing gate": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nforced\\n\"\n  }\n}\n",
+    "quality-gate: git push proceeds with a recorded failure": {
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nforced\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
-    "quality-gate: git -C <path> push is denied": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nforced\\n\"\n  }\n}\n",
+    "quality-gate: git -C <path> push reports the target failure": {
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nforced\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
-    "quality-gate: a push reached through && is denied": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nforced\\n\"\n  }\n}\n",
+    "quality-gate: a push reached through && reports the failure": {
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nforced\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -437,7 +437,7 @@
       "exitCode": 0
     },
     "quality-gate: an Edit tool call is untouched": {
-      "stdout": "",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: file access outside the project and approved directories.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -462,7 +462,7 @@
       "exitCode": 0
     },
     "quality-gate: the failure reason and violations reach the user": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\noxlint: 2 errors\\nsrc/a.ts:1 no-explicit-any\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\noxlint: 2 errors\\nsrc/a.ts:1 no-explicit-any\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -492,12 +492,12 @@
       "exitCode": 0
     },
     "quality-gate: non-string reason and violations print as jq -r does": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\n{\\n  \\\"tool\\\": \\\"oxlint\\\",\\n  \\\"errors\\\": 2\\n}\\n[\\n  \\\"a.ts\\\",\\n  \\\"b.ts\\\"\\n]\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\n{\\n  \\\"tool\\\": \\\"oxlint\\\",\\n  \\\"errors\\\": 2\\n}\\n[\\n  \\\"a.ts\\\",\\n  \\\"b.ts\\\"\\n]\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "quality-gate: outside a git repository the working directory is the root": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nforced\\n\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nforced\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -506,8 +506,8 @@
       "stderr": "",
       "exitCode": 0
     },
-    "quality-gate: codex blocks a push": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nforced\\n\"\n  }\n}\n",
+    "quality-gate: Codex advises on a push": {
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nforced\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -526,18 +526,18 @@
       "stderr": "",
       "exitCode": 0
     },
-    "quality-gate: a multi-slot gate file blocks with its joined violations": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nr2\\nv1\\nv2\"\n  }\n}\n",
+    "quality-gate: a multi-slot gate file reports its joined violations": {
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nr2\\nv1\\nv2\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "quality-gate: a null reason falls back to the default": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nQuality gate failing\\n\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nQuality gate failing\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
-    "quality-gate: the Shell tool's push is denied": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"BLOCKED: quality gate failing — fix the violations before pushing.\\nforced\\n\"\n  }\n}\n",
+    "quality-gate: the Shell tool reports the failure before push": {
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Heads up: the quality gate is failing (push is not blocked at this setting).\\nforced\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -563,13 +563,13 @@
       "stderr": "",
       "exitCode": 0
     },
-    "bash-commands: advise mode advises [claude]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Command matches deny rule \\\"cargo test\\\" (plugins/toolu/settings/bash-denylist.txt). The command was not stopped — gates.bashCommands.mode is 'advise'.\"\n  }\n}\n",
+    "bash-commands: strict-only command stays quiet in advise mode [claude]": {
+      "stdout": "",
       "stderr": "",
       "exitCode": 0
     },
-    "bash-commands: advise mode advises [codex]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Command matches deny rule \\\"cargo test\\\" (plugins/toolu/settings/bash-denylist.txt). The command was not stopped — gates.bashCommands.mode is 'advise'.\"\n  }\n}\n",
+    "bash-commands: strict-only command stays quiet in advise mode [codex]": {
+      "stdout": "",
       "stderr": "",
       "exitCode": 0
     },
@@ -603,8 +603,8 @@
       "stderr": "",
       "exitCode": 0
     },
-    "bash-commands: denylisted command advises [claude]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Command matches deny rule \\\"bun -e\\\" (plugins/toolu/settings/bash-denylist.txt). The command was not stopped — gates.bashCommands.mode is 'advise'.\"\n  }\n}\n",
+    "bash-commands: shipped strict-only command stays quiet by default [claude]": {
+      "stdout": "",
       "stderr": "",
       "exitCode": 0
     },
@@ -613,8 +613,8 @@
       "stderr": "",
       "exitCode": 0
     },
-    "bash-commands: denylisted command advises [codex]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Command matches deny rule \\\"bun -e\\\" (plugins/toolu/settings/bash-denylist.txt). The command was not stopped — gates.bashCommands.mode is 'advise'.\"\n  }\n}\n",
+    "bash-commands: shipped strict-only command stays quiet by default [codex]": {
+      "stdout": "",
       "stderr": "",
       "exitCode": 0
     },

@@ -67,7 +67,7 @@ The headline feature, moved to where it does not slow the agent down. When `rust
 </td></tr>
 </table>
 
-In the main checkout, the default `balanced` preset blocks `git push` while the quality gate is red; commits are never stopped. Fix the reported failures to clear it. Size findings advise and never block. Gate delivery is configurable through [gate modes](docs/config.md#gate-modes-gates); the `strict` preset blocks every gate, including review and documentation evidence.
+The default `balanced` preset allows Git operations and reports recorded quality failures when you push. Size findings advise and never block. Gate delivery is configurable through [gate modes](docs/config.md#gate-modes-gates); the `strict` preset blocks every gate, including review and documentation evidence.
 
 ## Install
 

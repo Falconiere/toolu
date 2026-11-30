@@ -108,6 +108,7 @@ fn events() -> Vec<&'static str> {
       names.push(name);
     }
   }
+  names.push("PostToolUseFailure");
   names
 }
 

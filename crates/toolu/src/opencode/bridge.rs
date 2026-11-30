@@ -58,6 +58,27 @@ impl Bridge<'_> {
     reply.json()
   }
 
+  fn hook_env(&self, call: &Call) -> Env {
+    let root = self.root.display().to_string();
+    let mut env = self
+      .env
+      .clone()
+      .with("TOOLU_HOST_OVERRIDE", "opencode")
+      .with("CLAUDE_PLUGIN_ROOT", &root);
+    if let Some(workspace) = call
+      .directory
+      .as_deref()
+      .map(Path::new)
+      .filter(|dir| dir.is_absolute())
+      && env.get("TOOLU_PROJECT_DIR").is_none()
+    {
+      let root =
+        toolu_runtime::git::toplevel(&env, workspace).unwrap_or_else(|| workspace.to_owned());
+      env = env.with("TOOLU_PROJECT_DIR", &root.to_string_lossy());
+    }
+    env
+  }
+
   fn fold(&self, stdin: Option<&str>, reply: &mut Reply) -> Result<(), String> {
     let call = Call::parse(stdin.ok_or("the hook call could not be read")?)?;
     let payload = call.payload(self.hook);
@@ -72,12 +93,7 @@ impl Bridge<'_> {
     }
     let input = Value::Object(payload).to_string();
     let cwd = hook_cwd(&call)?;
-    let root = self.root.display().to_string();
-    let env = self
-      .env
-      .clone()
-      .with("TOOLU_HOST_OVERRIDE", "opencode")
-      .with("CLAUDE_PLUGIN_ROOT", &root);
+    let env = self.hook_env(&call);
     for one in planned {
       let mut spec =
         Spec::new(std::iter::once(self.exe.display().to_string()).chain(one.args.iter().cloned()));

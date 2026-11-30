@@ -140,11 +140,16 @@ fn record(
   quality: &[QualityCommand<'_>],
   ctx: &RuleContext<'_>,
 ) -> Result<Decision, String> {
-  let command = tool_command(ctx.raw);
-  let claude_failure = ctx.host == Host::Claude
-    && ctx.raw.get("hook_event_name").and_then(Value::as_str) == Some("PostToolUseFailure");
-  let explicit = tool_exit_status(ctx.raw);
-  let status = if claude_failure || (ctx.host == Host::Claude && explicit.is_empty()) {
+  let mut command = tool_command(ctx.raw);
+  toolu_runtime::security::mask_credentials(&mut command);
+  let failure_event =
+    ctx.raw.get("hook_event_name").and_then(Value::as_str) == Some("PostToolUseFailure");
+  let explicit = if failure_event && ctx.host == Host::Muse {
+    muse_failure_status(ctx.raw)
+  } else {
+    tool_exit_status(ctx.raw)
+  };
+  let status = if ctx.host == Host::Claude && (failure_event || explicit.is_empty()) {
     claude_shell_status(ctx.raw).unwrap_or_default()
   } else {
     &explicit
@@ -161,8 +166,8 @@ fn record(
       violations: "",
     };
     record_gate_failure(state, gate, &failure);
-    // Claude already returned the failure to the model, and the push check reports the saved gate.
-    if claude_failure {
+    // The host already reported the failure. The next push checks the saved gate.
+    if failure_event {
       return Ok(Decision::Allow);
     }
     let message = Text::new(failing_context(&command, status)).map_err(|err| err.to_string())?;
@@ -175,6 +180,20 @@ fn record(
     }
   }
   Ok(Decision::Allow)
+}
+
+fn muse_failure_status(payload: &Map<String, Value>) -> String {
+  if payload.get("is_interrupt") != Some(&Value::Bool(false)) {
+    return String::new();
+  }
+  payload
+    .get("error")
+    .and_then(Value::as_str)
+    .and_then(|text| serde_json::from_str::<Value>(text).ok())
+    .and_then(|error| error.get("exit_code")?.as_u64())
+    .filter(|code| *code > 0)
+    .map(|code| code.to_string())
+    .unwrap_or_default()
 }
 
 #[cfg(test)]

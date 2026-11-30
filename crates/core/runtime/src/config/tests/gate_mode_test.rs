@@ -24,15 +24,10 @@ fn modes(c: &LoadedConfig) -> Vec<&'static str> {
 }
 
 #[test]
-fn balanced_blocks_only_quality_gate_and_advises_everything_else() {
+fn balanced_advises_every_gate() {
   let c = config(json!({}), Host::Claude);
   assert_eq!(gate_preset(&c), "balanced");
-  assert_eq!(
-    modes(&c),
-    [
-      "advise", "block", "advise", "advise", "advise", "advise", "advise", "advise", "advise"
-    ]
-  );
+  assert_eq!(modes(&c), ["advise"; GATE_NAMES.len()]);
 }
 
 #[test]

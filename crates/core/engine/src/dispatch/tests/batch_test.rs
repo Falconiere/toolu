@@ -66,6 +66,7 @@ fn each_reached_executable_gets_its_exact_synthetic_payload() {
     module_timeout: DEFAULT_MODULE_TIMEOUT,
   };
   let session = Session {
+    additional_roots: Vec::new(),
     phase: Phase::Pre,
     host: Host::Claude,
     env: env.clone(),

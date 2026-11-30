@@ -150,6 +150,15 @@
         "timeoutMs": 60000
       },
       {
+        "id": "post-tools-failure",
+        "event": "PostToolUseFailure",
+        "command": [
+          "/bin/sh",
+          "hooks/muse/post-tools-failure"
+        ],
+        "timeoutMs": 60000
+      },
+      {
         "id": "stop",
         "event": "Stop",
         "command": [

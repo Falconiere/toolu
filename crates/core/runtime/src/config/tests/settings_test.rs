@@ -45,7 +45,9 @@ fn read_list_keeps_lines_verbatim_and_drops_comments_and_blanks() {
 
 #[test]
 fn the_shipped_lists_read() {
-  let denylist = read_list(&shipped().join(super::BASH_DENYLIST)).unwrap();
+  let commands = shipped().join(super::BASH_DENYLIST);
+  assert_eq!(read_list(&commands).unwrap(), Vec::<String>::new());
+  let denylist = super::read_rules(&commands, true).unwrap();
   assert!(
     denylist.iter().any(|rule| rule == "cargo test"),
     "{denylist:?}"
@@ -60,7 +62,7 @@ fn the_shipped_lists_read() {
       .contains(&"feat".to_owned())
   );
   assert!(
-    read_list(&shipped().join(super::PROTECTED_FILES))
+    super::read_rules(&shipped().join(super::PROTECTED_FILES), true)
       .unwrap()
       .contains(&".env".to_owned())
   );

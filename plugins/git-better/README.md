@@ -45,7 +45,7 @@ Keep `name`, `version`, and `description` identical in `.claude-plugin/plugin.js
   - **Contents:** the branch, base, host and session the commit was made on, plus its changed areas and files.
   - **Why:** a squash merge or rebase loses that provenance, while trailers stay the source of truth.
   - **Sharing:** notes stay local unless you push `refs/notes/git-better` yourself.
-- **Configuration:** `gitBetter` in `toolu.config.json` sets `mode` (`block` by default, `advise` or `off`), `requireScope`, `requireRef`, `allowWip`, `types`, `notes`, `areaRoots` and `sessionContext`. See [docs/config.md](../../docs/config.md#semantic-branches-and-commits-with-git-better).
+- **Configuration:** `gitBetter` in `toolu.config.json` sets `mode` (`advise` by default, `block` or `off`), `requireScope`, `requireRef`, `allowWip`, `types`, `notes`, `areaRoots` and `sessionContext`. See [docs/config.md](../../docs/config.md#semantic-branches-and-commits-with-git-better).
   - A value the plugin cannot read keeps its default and is reported.
   - On hosts that cannot tell whether a plugin is installed (Muse, Cursor), the manifest outlives an uninstall. Set `gitBetter.mode` to `off` there.
   - Upgrade the `toolu` binary before adding a `gitBetter` section: an older binary rejects the unknown key.

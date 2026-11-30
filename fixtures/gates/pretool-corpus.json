@@ -281,9 +281,9 @@
       }
     },
     {
-      "name": "bash-commands: denylisted command advises",
+      "name": "bash-commands: shipped strict-only command stays quiet by default",
       "expect": {
-        "claude": "advisory"
+        "claude": "silent"
       },
       "setupByHost": {
         "claude": [],
@@ -325,7 +325,7 @@
       }
     },
     {
-      "name": "bash-commands: advise mode advises",
+      "name": "bash-commands: strict-only command stays quiet in advise mode",
       "config": {
         "version": 1,
         "gates": {
@@ -335,7 +335,7 @@
         }
       },
       "expect": {
-        "claude": "advisory"
+        "claude": "silent"
       },
       "setupByHost": {
         "claude": [],

@@ -196,7 +196,7 @@
       "command": "git commit -m \"$(cat <<EOF\nabout git push\nEOF\n)\"",
       "expect": "advisory",
       "has": ["BEFORE COMMITTING"],
-      "lacks": ["Code review required"],
+      "lacks": ["No code review is recorded"],
       "setup": [
         {
           "op": "write",
@@ -2975,7 +2975,7 @@
       "name": "push-review: no state file advises at the shipped preset",
       "command": "git push",
       "expect": "advisory",
-      "has": ["Code review required before push"],
+      "has": ["No code review is recorded"],
       "setup": [
         {
           "op": "write",
@@ -4557,7 +4557,7 @@
       },
       "command": "git push",
       "expect": "advisory",
-      "has": ["Code review required"],
+      "has": ["No code review is recorded"],
       "setup": [
         {
           "op": "write",
@@ -5521,7 +5521,7 @@
       },
       "command": "git push",
       "expect": "advisory",
-      "has": ["Code review required"],
+      "has": ["No code review is recorded"],
       "setup": [
         {
           "op": "write",
@@ -5610,7 +5610,7 @@
       "name": "push-review: ask degrades to advise on codex",
       "command": "git push",
       "expect": "advisory",
-      "has": ["Code review required"],
+      "has": ["No code review is recorded"],
       "setup": [
         {
           "op": "write",

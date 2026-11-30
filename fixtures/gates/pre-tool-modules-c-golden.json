@@ -452,13 +452,13 @@
       "files": {}
     },
     "plan-ledger: a red step is still reported before any verify talk": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"plan-ledger: push blocked — steps not fresh-green:\\ns1: red — one\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"plan-ledger: steps not fresh-green:\\ns1: red — one\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {}
     },
     "plan-ledger: a running step denies and is named as a blocker": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"plan-ledger: push blocked — steps not fresh-green:\\ns2: running — second\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"plan-ledger: steps not fresh-green:\\ns2: running — second\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {}
@@ -504,7 +504,7 @@
       }
     },
     "plan-ledger: blockOnUncoveredAcs=true advises rather than denies under the shipped preset": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"plan-ledger: push blocked — uncovered spec AC id(s):\\nAC-2: UNCOVERED (no step references it)\\n\\ncover with a fresh-green step referencing it in ac_refs, or set planLedger.blockOnUncoveredAcs=false\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"plan-ledger: uncovered spec AC id(s):\\nAC-2: UNCOVERED (no step references it)\\n\\ncover with a fresh-green step referencing it in ac_refs, or set planLedger.blockOnUncoveredAcs=false\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -512,7 +512,7 @@
       }
     },
     "plan-ledger: blockOnUncoveredAcs=true denies push naming the uncovered AC id": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"plan-ledger: push blocked — uncovered spec AC id(s):\\nAC-2: UNCOVERED (no step references it)\\n\\ncover with a fresh-green step referencing it in ac_refs, or set planLedger.blockOnUncoveredAcs=false\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"plan-ledger: uncovered spec AC id(s):\\nAC-2: UNCOVERED (no step references it)\\n\\ncover with a fresh-green step referencing it in ac_refs, or set planLedger.blockOnUncoveredAcs=false\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -540,7 +540,7 @@
       "files": {}
     },
     "plan-ledger: enriched v1 ledger with a red step denies": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"plan-ledger: push blocked — steps not fresh-green:\\ns2: red — second\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"plan-ledger: steps not fresh-green:\\ns2: red — second\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {}
@@ -552,13 +552,13 @@
       "files": {}
     },
     "plan-ledger: green-but-stale step denies and marks stale": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"plan-ledger: push blocked — steps not fresh-green:\\ns1: stale — first\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"plan-ledger: steps not fresh-green:\\ns1: stale — first\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {}
     },
     "plan-ledger: ledger with a red step denies and names it": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"plan-ledger: push blocked — steps not fresh-green:\\ns1: red — first thing\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"plan-ledger: steps not fresh-green:\\ns1: red — first thing\\n\\nrun: toolu ledger run docs/toolu/plans/2026-06-14-planning-hardness.md\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {}
@@ -788,7 +788,7 @@
       }
     },
     "push-review: advise mode reports without deciding": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review required before push (diff SHA 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf, base main).\\nRun a code reviewer on `git diff main...HEAD` and apply its findings — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill). Then atomically write $ROOT/project/.claude/tmp/push-review/feat_example.json (tmp+mv) with schema { version: 2, branch, diff_sha, base_branch, reviewed_at, reviewers, findings_count, findings, review_round, reviewed_files }. `reviewers` must include at least one accepted reviewer (code-review, toolu-review:review, code-review:xhigh, review, or security-review), `findings_count` must be 0, `review_round` starts at 1 for a new `diff_sha` and bumps by 1 only when rewriting at the same `diff_sha`. `reviewed_files` must list every path from `git diff main...HEAD --name-only` (sorted, unique) — the actual reviewer file coverage. Retry push.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. No code review is recorded for the current diff against main.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -796,7 +796,7 @@
       }
     },
     "push-review: an empty diff advises under the default preset": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Refusing to push: diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. The diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -804,7 +804,7 @@
       }
     },
     "push-review: ask degrades to advise on codex": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review required before push (diff SHA 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf, base main).\\nRun a code reviewer on `git diff main...HEAD` and apply its findings — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill). Then atomically write $ROOT/project/.codex/tmp/push-review/feat_example.json (tmp+mv) with schema { version: 2, branch, diff_sha, base_branch, reviewed_at, reviewers, findings_count, findings, review_round, reviewed_files }. `reviewers` must include at least one accepted reviewer (code-review, toolu-review:review, code-review:xhigh, review, or security-review), `findings_count` must be 0, `review_round` starts at 1 for a new `diff_sha` and bumps by 1 only when rewriting at the same `diff_sha`. `reviewed_files` must list every path from `git diff main...HEAD --name-only` (sorted, unique) — the actual reviewer file coverage. Retry push.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. No code review is recorded for the current diff against main.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -852,7 +852,7 @@
       }
     },
     "push-review: default advise does not record a pending waiver": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review required before push (diff SHA 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf, base main).\\nRun a code reviewer on `git diff main...HEAD` and apply its findings — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill). Then atomically write $ROOT/project/.claude/tmp/push-review/feat_example.json (tmp+mv) with schema { version: 2, branch, diff_sha, base_branch, reviewed_at, reviewers, findings_count, findings, review_round, reviewed_files }. `reviewers` must include at least one accepted reviewer (code-review, toolu-review:review, code-review:xhigh, review, or security-review), `findings_count` must be 0, `review_round` starts at 1 for a new `diff_sha` and bumps by 1 only when rewriting at the same `diff_sha`. `reviewed_files` must list every path from `git diff main...HEAD --name-only` (sorted, unique) — the actual reviewer file coverage. Retry push.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. No code review is recorded for the current diff against main.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -860,7 +860,7 @@
       }
     },
     "push-review: default preset advises instead of denying": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review required before push (diff SHA 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf, base main).\\nRun a code reviewer on `git diff main...HEAD` and apply its findings — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill). Then atomically write $ROOT/project/.claude/tmp/push-review/feat_example.json (tmp+mv) with schema { version: 2, branch, diff_sha, base_branch, reviewed_at, reviewers, findings_count, findings, review_round, reviewed_files }. `reviewers` must include at least one accepted reviewer (code-review, toolu-review:review, code-review:xhigh, review, or security-review), `findings_count` must be 0, `review_round` starts at 1 for a new `diff_sha` and bumps by 1 only when rewriting at the same `diff_sha`. `reviewed_files` must list every path from `git diff main...HEAD --name-only` (sorted, unique) — the actual reviewer file coverage. Retry push.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. No code review is recorded for the current diff against main.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -924,7 +924,7 @@
       }
     },
     "push-review: empty diff against base is denied with sentinel reason (even with matching state file)": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"Refusing to push: diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"The diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -962,7 +962,7 @@
       "files": {}
     },
     "push-review: git push with matching SHA and open findings is denied": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"Code review has open findings (3).\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json\\nAddress every finding (any finding blocks). Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Code review has open findings (3).\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json\\nAddress every finding. Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1010,7 +1010,7 @@
       }
     },
     "push-review: no state file advises at the shipped preset": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review required before push (diff SHA 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf, base main).\\nRun a code reviewer on `git diff main...HEAD` and apply its findings — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill). Then atomically write $ROOT/project/.claude/tmp/push-review/feat_example.json (tmp+mv) with schema { version: 2, branch, diff_sha, base_branch, reviewed_at, reviewers, findings_count, findings, review_round, reviewed_files }. `reviewers` must include at least one accepted reviewer (code-review, toolu-review:review, code-review:xhigh, review, or security-review), `findings_count` must be 0, `review_round` starts at 1 for a new `diff_sha` and bumps by 1 only when rewriting at the same `diff_sha`. `reviewed_files` must list every path from `git diff main...HEAD --name-only` (sorted, unique) — the actual reviewer file coverage. Retry push.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. No code review is recorded for the current diff against main.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1048,7 +1048,7 @@
       }
     },
     "push-review: open findings advise rather than deny under the default preset": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review has open findings (2).\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json\\nAddress every finding (any finding blocks). Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. Code review has open findings (2).\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json\\nAddress every finding. Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1056,7 +1056,7 @@
       }
     },
     "push-review: parity (push-review.sh) empty diff against base still denied with sentinel reason": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"Refusing to push: diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"The diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1086,7 +1086,7 @@
       }
     },
     "push-review: push_check corrupted state file denies with reason_code=schema, round=null": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"state file corrupted at $ROOT/project/.claude/tmp/push-review/feat_example.json; delete and re-review\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. state file corrupted at $ROOT/project/.claude/tmp/push-review/feat_example.json; delete and re-review\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1094,7 +1094,7 @@
       }
     },
     "push-review: push_check empty diff denies with reason_code=empty-diff, round=null": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Refusing to push: diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. The diff against main is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1110,7 +1110,7 @@
       }
     },
     "push-review: push_check no accepted reviewer denies with reason_code=reviewer and the round": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"state file lists no accepted reviewer at $ROOT/project/.claude/tmp/push-review/feat_example.json\\n`reviewers` must include at least one of: [\\\"code-review\\\",\\\"toolu-review:review\\\",\\\"code-review:xhigh\\\",\\\"review\\\",\\\"security-review\\\"]\\nRun a reviewer — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill) — then rewrite the state file.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. state file lists no accepted reviewer at $ROOT/project/.claude/tmp/push-review/feat_example.json\\n`reviewers` must include at least one of: [\\\"code-review\\\",\\\"toolu-review:review\\\",\\\"code-review:xhigh\\\",\\\"review\\\",\\\"security-review\\\"]\\nRun a reviewer — use the built-in `/code-review xhigh --fix` skill, recorded as \\\"code-review\\\" (or the `toolu-review:review` skill) — then rewrite the state file.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1126,7 +1126,7 @@
       }
     },
     "push-review: push_check open findings denies with reason_code=findings and the round": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review has open findings (2).\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json\\nAddress every finding (any finding blocks). Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. Code review has open findings (2).\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json\\nAddress every finding. Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1134,7 +1134,7 @@
       }
     },
     "push-review: push_check reviewed_files short of the diff denies with reason_code=file-coverage and the round": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"reviewed_files does not match the current diff at $ROOT/project/.claude/tmp/push-review/feat_example.json.\\nMissing from reviewed_files (changed but not reviewed): feature.txt\\nRe-review the full diff and rewrite reviewed_files to match `git diff main...HEAD --name-only` exactly.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. reviewed_files does not match the current diff at $ROOT/project/.claude/tmp/push-review/feat_example.json.\\nMissing from reviewed_files (changed but not reviewed): feature.txt\\nRe-review the full diff and rewrite reviewed_files to match `git diff main...HEAD --name-only` exactly.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1142,7 +1142,7 @@
       }
     },
     "push-review: push_check round-cap escalation denies with reason_code=round-cap": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"ESCALATE: review loop hit 6 rounds (max 5) on an unchanged diff at $ROOT/project/.claude/tmp/push-review/feat_example.json. Reviewers keep finding new issues after each fix — stop auto-looping and surface the current findings to the human. Babysit: treat as Escalation stop (Step 6).\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. ESCALATE: review loop hit 6 rounds (max 5) on an unchanged diff at $ROOT/project/.claude/tmp/push-review/feat_example.json. Reviewers keep finding new issues after each fix — stop auto-looping and surface the current findings to the human. Babysit: treat as Escalation stop (Step 6).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1150,7 +1150,7 @@
       }
     },
     "push-review: push_check stale diff denies with reason_code=stale-diff and the round": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Code review required: diff changed since review.\\nCurrent diff SHA: 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json (stale)\\nRe-run reviewers on the new diff and rewrite the state file.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Push review allows this push. Code review required: diff changed since review.\\nCurrent diff SHA: 54ea5f9e4ebe5c98254fb537ee66dfb0c777f9cf\\nState file: $ROOT/project/.claude/tmp/push-review/feat_example.json (stale)\\nRe-run reviewers on the new diff and rewrite the state file.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {
@@ -1276,7 +1276,7 @@
       }
     },
     "push-review: worktree push still denies on open findings": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"Code review has open findings (2).\\nState file: $ROOT/wt/.claude/tmp/push-review/feat_example.json\\nAddress every finding (any finding blocks). Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"\n  }\n}\n",
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Code review has open findings (2).\\nState file: $ROOT/wt/.claude/tmp/push-review/feat_example.json\\nAddress every finding. Re-commit. Re-run reviewers. Rewrite state file with findings_count=0.\"}}\n",
       "stderr": "",
       "exitCode": 0,
       "files": {

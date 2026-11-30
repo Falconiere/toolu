@@ -145,30 +145,38 @@ impl Fixture {
     Ok(())
   }
 
-  fn assert_red_gate_blocks_push_not_commit(&self) -> io::Result<()> {
-    let state = self
-      .project
-      .join(".toolu/tmp/muse/quality-gate-status.json");
-    fs::create_dir_all(
-      state
-        .parent()
-        .ok_or_else(|| io::Error::other("no state dir"))?,
+  fn assert_red_gate_advises_on_push(&self) -> io::Result<()> {
+    let failure = json!({"hook_event_name":"PostToolUseFailure","tool_name":"bash",
+      "tool_input":{"command":"cargo test"},"is_interrupt":false,
+      "error":json!({"exit_code":3,"terminal_status":"failed","output":"failed"}).to_string()});
+    let result = self.run(
+      &[
+        "hook",
+        "post-tools-failure",
+        "--event",
+        "PostToolUseFailure",
+      ],
+      &failure.to_string(),
     )?;
-    fs::write(
-      &state,
-      "{\"status\": \"failing\", \"errors\": [\"cargo test\"]}",
-    )?;
+    ensure(result.status.success(), format!("{result:?}"))?;
     let push = json!({"session_id":"s","cwd":self.project,"tool_name":"bash",
       "tool_input":{"command":"git push origin main"}});
-    let denied = self.run(
+    let push_result = self.run(
       &["hook", "pre-tools", "--event", "PreToolUse"],
       &push.to_string(),
     )?;
-    ensure(denied.status.code() == Some(0), format!("{denied:?}"))?;
-    let decision: Value = serde_json::from_slice(&denied.stdout).map_err(io::Error::other)?;
     ensure(
-      decision.get("decision").and_then(Value::as_str) == Some("block"),
-      format!("push was not blocked: {decision}"),
+      push_result.status.code() == Some(0),
+      format!("{push_result:?}"),
+    )?;
+    let decision: Value = serde_json::from_slice(&push_result.stdout).map_err(io::Error::other)?;
+    ensure(
+      decision.get("decision").is_none()
+        && decision
+          .get("systemMessage")
+          .and_then(Value::as_str)
+          .is_some_and(|text| text.contains("quality gate is failing")),
+      format!("expected a nonblocking quality warning: {decision}"),
     )?;
     let commit = json!({"session_id":"s","cwd":self.project,"tool_name":"bash",
       "tool_input":{"command":"git commit -m test"}});
@@ -201,11 +209,11 @@ fn ensure(condition: bool, detail: impl Into<String>) -> io::Result<()> {
 }
 
 #[test]
-fn muse_retires_quality_registration_and_blocks_a_red_push() {
+fn muse_retires_quality_registration_and_advises_on_a_red_push() {
   let fixture = Fixture::new().unwrap();
   for plugin in ["ts-quality", "python-quality", "rust-quality"] {
     fixture.retire_rule(plugin).unwrap();
   }
   fixture.assert_cleanup_and_report().unwrap();
-  fixture.assert_red_gate_blocks_push_not_commit().unwrap();
+  fixture.assert_red_gate_advises_on_push().unwrap();
 }

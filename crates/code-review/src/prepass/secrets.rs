@@ -7,14 +7,12 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use regex::Regex;
-use serde::Deserialize;
+use toolu_runtime::security::{Known, known_credentials};
 
 use super::{Notice, NoticeKind, Redaction, finding_id};
 use crate::contract::{Finding, RedactionSpan, Severity, Side, Source};
 use crate::shape::Shaped;
 
-/// The guardrail's rule table; only its `secrets` array is read here.
-const TABLE: &str = include_str!("../../../../tooling/conventions/guardrails/rust/rules.json");
 /// Bits per character from which a token that matches no pattern looks random.
 const ENTROPY_MIN: f64 = 4.5;
 /// A candidate token: a run of base64, hex, URL-safe or dotted characters.
@@ -22,25 +20,9 @@ const TOKEN: &str = r"[A-Za-z0-9+/=_\-.]{20,}";
 /// What replaces a secret in a quote.
 const MASK: &str = "***";
 
-#[derive(Deserialize)]
-struct Table {
-  secrets: Vec<Entry>,
-}
-
-#[derive(Deserialize)]
-struct Entry {
-  id: String,
-  regex: String,
-}
-
-struct Known {
-  id: String,
-  regex: Regex,
-}
-
 /// The compiled table and the entropy token pattern.
 struct Scanner {
-  known: Vec<Known>,
+  known: &'static [Known],
   token: Regex,
 }
 
@@ -54,16 +36,7 @@ struct Hit {
 
 impl Scanner {
   fn compile() -> Result<Scanner, String> {
-    let table: Table =
-      serde_json::from_str(TABLE).map_err(|err| format!("secrets table: {err}"))?;
-    let mut known = Vec::new();
-    for entry in table.secrets {
-      let regex = Regex::new(&entry.regex).map_err(|err| format!("secret {}: {err}", entry.id))?;
-      known.push(Known {
-        id: entry.id,
-        regex,
-      });
-    }
+    let known = known_credentials()?;
     let token = Regex::new(TOKEN).map_err(|err| format!("entropy token: {err}"))?;
     Ok(Scanner { known, token })
   }

@@ -1,25 +1,9 @@
-# bash-commands.sh denylist (one token per line; '#' starts a comment).
-#
-# Each line is matched argv-aware against the parsed command:
-#   "<bin> <flag>" — bin must be the first argv token and flag must be a later
-#   argv token (covers JSON-matcher gaps).
-#   single token — substring-matched against the whole command for tokens like
-#   "biome" or "cargo test".
-#
-# Delivery is a MODE, not a constant: `gates.bashCommands.mode` decides whether
-# a match here denies, asks, advises (the shipped default), or is ignored. A
-# rule in this file means "worth telling the agent about", not "impossible".
-# `ask` is opt-in via `gates.bashCommands.mode`.
-#
-# git and gh are deliberately absent. Every git operation — force pushes and
-# pushes to the base branch included — is not this file's call to make.
-#
-# Security-hardened: argv-aware blocks the JSON matcher cannot reliably reject.
-node -e
-node -p
-node --eval
-node --print
-bun -e
-bun --eval
-# General policy: never run cargo test (use nextest instead).
-cargo test
+# Add one custom rule per line. Custom rules apply in every enabled mode.
+# The shipped rules below apply in block and ask modes.
+# strict: node -e
+# strict: node -p
+# strict: node --eval
+# strict: node --print
+# strict: bun -e
+# strict: bun --eval
+# strict: cargo test

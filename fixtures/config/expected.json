@@ -26,7 +26,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -50,7 +50,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -324,7 +324,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -348,7 +348,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -626,7 +626,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -650,7 +650,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -924,7 +924,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -948,7 +948,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -1519,7 +1519,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -1543,7 +1543,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -2753,7 +2753,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -2777,7 +2777,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -3135,7 +3135,7 @@
             ]
           },
           "gateMode qualityGate claude": {
-            "value": "block",
+            "value": "advise",
             "warnings": [
               "gates.preset: 'chaotic' is not an allowed value (strict balanced relaxed); using balanced"
             ]
@@ -3175,7 +3175,7 @@
             ]
           },
           "gateMode qualityGate codex": {
-            "value": "block",
+            "value": "advise",
             "warnings": [
               "gates.preset: 'chaotic' is not an allowed value (strict balanced relaxed); using balanced"
             ]
@@ -4380,7 +4380,7 @@
             "value": "block"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -4404,7 +4404,7 @@
             "value": "block"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -4669,7 +4669,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -4693,7 +4693,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"
@@ -5945,7 +5945,7 @@
             "value": "block"
           },
           "gateMode qualityGate claude": {
-            "value": "block",
+            "value": "advise",
             "warnings": [
               "gates.preset: 'chaotic' is not an allowed value (strict balanced relaxed); using balanced"
             ]
@@ -5981,7 +5981,7 @@
             "value": "block"
           },
           "gateMode qualityGate codex": {
-            "value": "block",
+            "value": "advise",
             "warnings": [
               "gates.preset: 'chaotic' is not an allowed value (strict balanced relaxed); using balanced"
             ]
@@ -6273,7 +6273,7 @@
             "value": "advise"
           },
           "gateMode qualityGate claude": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate claude": {
             "value": "advise"
@@ -6297,7 +6297,7 @@
             "value": "advise"
           },
           "gateMode qualityGate codex": {
-            "value": "block"
+            "value": "advise"
           },
           "gateMode commitGate codex": {
             "value": "advise"

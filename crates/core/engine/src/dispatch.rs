@@ -12,6 +12,8 @@ pub(crate) mod event;
 pub(crate) mod fold;
 /// Hook output parsing and rendering.
 pub(crate) mod output;
+mod security;
+mod security_paths;
 /// Fixed host and project context for one call.
 pub(crate) mod session;
 /// Built-in and registry walk.

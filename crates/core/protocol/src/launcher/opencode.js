@@ -178,6 +178,7 @@ const hooks = async (ctx, toolu) => {
       if (!has(ENFORCING)) return;
       const reply = await bridge(toolu, ENFORCING, directory, event);
       note(reply);
+      if (event.sessionID) await keep(event.sessionID, "tool.before", reply.context);
       if (reply.action === "deny") throw new Error(reply.reason ?? `${PLUGIN} plugin: denied`);
     });
   }
@@ -186,7 +187,12 @@ const hooks = async (ctx, toolu) => {
       const reply = await bridge(toolu, "tool.execute.after", directory, event);
       note(reply);
       const text = [reply.reason, reply.context].filter(Boolean).join("\n\n");
-      if (!text || event.status !== "completed" || !event.result) return;
+      if (event.status !== "completed" || !event.result) {
+        if (event.sessionID) await keep(event.sessionID, "tool.after", text);
+        return;
+      }
+      if (event.sessionID) await keep(event.sessionID, "tool.after", "");
+      if (!text) return;
       const content = [...(event.result.content ?? []), { type: "text", text }];
       event.result = { ...event.result, content };
     });

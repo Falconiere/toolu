@@ -137,7 +137,7 @@ fn streams(output: &Output) -> (String, String, Option<i32>) {
 
 const BASH: &str = r#"{"tool_name":"Bash","tool_input":{"command":"ls"},"session_id":"s1"}"#;
 const READ: &str =
-  r#"{"tool_name":"Read","tool_input":{"file_path":"/etc/hosts"},"session_id":"s1"}"#;
+  r#"{"tool_name":"Read","tool_input":{"file_path":"README.md"},"session_id":"s1"}"#;
 
 #[test]
 fn a_module_exiting_2_blocks_the_tool_with_its_stderr() {

@@ -151,13 +151,25 @@ pub(crate) fn dispatch_input(
   }
   let value = doc.as_ref().map_or(Value::Null, plain);
   let malformed = || malformed_edit(session.phase, session.host);
-  match (normalize_edit_records(&value, &tool_name), doc.as_ref()) {
+  let edits = normalize_edit_records(&value, &tool_name);
+  let warnings = super::security::check(&value, &tool_name, &edits, session);
+  if session.phase == Phase::Post
+    && matches!(
+      value.get("hook_event_name").and_then(Value::as_str),
+      Some("PostToolUseFailure" | "postToolUseFailure")
+    )
+  {
+    let result = walk_one((text, doc.as_ref(), &tool_name), None, session, trace);
+    return warnings.merge(&tool_name, session, result, true);
+  }
+  let result = match (edits, doc.as_ref()) {
     (EditRecords::NotEdit, doc) => walk_one((text, doc, &tool_name), None, session, trace),
     (EditRecords::Records(records), Some(doc @ Ordered::Object(_))) if !records.is_empty() => {
       fold_records(doc, &records, session, trace)
     }
     (EditRecords::Malformed | EditRecords::Records(_), _) => malformed(),
-  }
+  };
+  warnings.merge(&tool_name, session, result, false)
 }
 
 fn walk_one(
@@ -244,7 +256,7 @@ fn fold_records(
   joined_block(&blocks, outer.stderr)
 }
 
-fn folded_path(result: &ModuleResult) -> Folded {
+pub(super) fn folded_path(result: &ModuleResult) -> Folded {
   Folded {
     name: String::new(),
     result: ModuleResult {
