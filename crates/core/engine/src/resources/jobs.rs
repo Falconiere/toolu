@@ -20,7 +20,8 @@ use toolu_state::time::iso_millis;
 use super::binding::ResourceBinding;
 use super::job_logs;
 use super::leases::{
-  LeaseKind, LeasePatch, LeaseRequest, acquire_lease, patch_lease, release_lease,
+  LeaseKind, LeasePatch, LeaseRequest, acquire_lease, acquire_waiting_lease, patch_lease,
+  release_lease, stop_waiting_for_job,
 };
 
 /// How often a running job refreshes its lease.
@@ -158,7 +159,7 @@ pub enum Admission<'a> {
   Admitted,
   /// The request was refused for `capacity` or `pressure`; the runner retries
   /// after its poll while its bound allows.
-  Refused(&'a str),
+  Refused(&'a str, &'a str),
 }
 
 /// How long a job waits for admission, how often it retries, and who hears it.
@@ -226,19 +227,24 @@ fn acquire_waiting(
   wait: &mut JobWait<'_>,
 ) -> Result<Ordered, String> {
   let began = Instant::now();
-  loop {
+  let result = loop {
     wait.tell(Admission::Attempt);
-    let err = match acquire_lease(root, request, SystemTime::now()) {
-      Ok(lease) => return Ok(lease),
+    let attempt = if wait.bound.is_zero() {
+      acquire_lease(root, request, SystemTime::now())
+    } else {
+      acquire_waiting_lease(root, request, SystemTime::now())
+    };
+    let err = match attempt {
+      Ok(lease) => break Ok(lease),
       Err(err) => err,
     };
     let Some(reason) = refusal(&err) else {
-      return Err(err);
+      break Err(err);
     };
-    wait.tell(Admission::Refused(reason));
+    wait.tell(Admission::Refused(reason, &err));
     let waited = began.elapsed();
     if waited.saturating_add(wait.poll) >= wait.bound {
-      return if wait.bound.is_zero() {
+      break if wait.bound.is_zero() {
         Err(err)
       } else {
         Err(format!("{err}; waited {}s", waited.as_secs()))
@@ -246,7 +252,11 @@ fn acquire_waiting(
     }
     // A zero poll with a bound would spin on the lease store and the journal.
     std::thread::sleep(wait.poll.max(Duration::from_millis(50)));
+  };
+  if result.is_err() && !wait.bound.is_zero() {
+    stop_waiting_for_job(root, &request.key)?;
   }
+  result
 }
 
 /// `runManagedJob(argv, binding, opts)`: `argv` under a job lease on the

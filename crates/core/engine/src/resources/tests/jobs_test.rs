@@ -256,7 +256,7 @@ fn a_waiting_job_is_admitted_once_the_slot_frees_and_its_observer_hears_each_ste
     seen.push(match admission {
       Admission::Attempt => "attempt".to_owned(),
       Admission::Admitted => "admitted".to_owned(),
-      Admission::Refused(reason) => format!("refused:{reason}"),
+      Admission::Refused(reason, _) => format!("refused:{reason}"),
     });
   };
   let mut wait = JobWait {

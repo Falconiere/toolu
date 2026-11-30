@@ -24,7 +24,8 @@ const SESSION_LIMIT: usize = 10;
 pub(crate) const FORMAT: &str = "git-better: commit as `type(scope): description` with an \
 `Intent:` trailer saying why, in the final trailer paragraph; name new branches \
 `<type>/[<ref>-]<slug>`. `toolu git-better check` validates a message or branch first; \
-`toolu git-better context`, `log` and `pr` read the branch.";
+`toolu git-better context`, `log` and `pr` read the branch. \
+Prefer the GitHub CLI (`gh`) for GitHub operations when available.";
 
 /// The summary for the repository at `dir`, or `None` when there is nothing to say.
 pub(crate) fn summary(env: &Env, dir: &Path) -> Option<String> {

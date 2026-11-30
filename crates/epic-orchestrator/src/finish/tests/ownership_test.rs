@@ -1,8 +1,11 @@
+use std::time::SystemTime;
+
 use serde_json::json;
 use toolu_engine::resources::binding::bind_worktree;
+use toolu_engine::resources::leases::{LeaseKind, LeaseRequest, acquire_lease};
 
 use super::{fence_cleanup_ownership, release_recorded_ownership, verify_no_jobs};
-use crate::finish_rig::{agent_lease, layout, leases, read};
+use crate::finish_rig::{agent_lease, layout, leases, read, write};
 
 #[test]
 fn a_binding_or_lease_of_another_issue_is_refused() {
@@ -24,10 +27,49 @@ fn a_binding_or_lease_of_another_issue_is_refused() {
     Err("recorded resource root differs from worktree binding".to_owned())
   );
   record.insert("resource_root".into(), json!(l.resources));
-  let missing = fence_cleanup_ownership(&l.record, &state, "k-1", &mut record);
+  let absent = fence_cleanup_ownership(&l.record, &state, "k-1", &mut record)
+    .expect("absent lease")
+    .expect("cleanup ownership");
+  assert_eq!(absent.root, l.resources);
+  assert_eq!(absent.token, "t");
+  let token = agent_lease(&l, "running");
+  let file = l.resources.join("state.json");
+  let mut resources = read(&file);
+  resources["leases"][0]["key"] = json!("k-2");
+  write(&file, &resources);
+  for recorded in [token.as_str(), "released"] {
+    record.insert("lease_token".into(), json!(recorded));
+    assert_eq!(
+      fence_cleanup_ownership(&l.record, &state, "k-1", &mut record),
+      Err("recorded agent resource ownership does not match issue".to_owned())
+    );
+  }
+}
+
+#[test]
+fn an_absent_recorded_lease_keeps_the_managed_job_fence() {
+  let l = layout();
+  let state = l.state.display().to_string();
+  bind_worktree(&l.resources, &l.wt, "k-1", &state).expect("bind");
+  let mut record = read(&l.record).as_object().cloned().expect("object");
+  record.insert("resource_root".into(), json!(l.resources));
+  record.insert("lease_token".into(), json!("gone"));
+  let job = LeaseRequest {
+    kind: LeaseKind::Job,
+    key: "job".into(),
+    state_dir: state.clone(),
+    host: None,
+    host_cap: None,
+    epic_cap: None,
+    worktree: Some(l.wt.display().to_string()),
+  };
+  acquire_lease(&l.resources, &job, SystemTime::now()).expect("job");
+  let absent = fence_cleanup_ownership(&l.record, &state, "k-1", &mut record)
+    .expect("absent lease")
+    .expect("cleanup ownership");
   assert_eq!(
-    missing,
-    Err("recorded agent resource ownership does not match issue".to_owned())
+    verify_no_jobs(Some(&absent), &l.wt.display().to_string()),
+    Err("managed job ownership remains; wait or reconcile before cleanup".to_owned())
   );
 }
 

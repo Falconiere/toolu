@@ -6,10 +6,14 @@ use toolu_engine::resources::leases::release_lease;
 use toolu_protocol::exit::Exit;
 use toolu_runtime::cli::Outcome;
 
-use super::run_job_with;
+use super::run_job_observed;
 use crate::job_fixture::{bound, hold};
 use crate::journal;
 use crate::paths::Paths;
+
+fn run_job_with(argv: &[String], cwd: &Path, bound: Duration, poll: Duration) -> Outcome {
+  run_job_observed(argv, cwd, bound, poll, &mut |_| {}).0
+}
 
 fn admissions(root: &Path) -> Vec<(String, String)> {
   journal::tail(&Paths::at(root).journal_dir(), SystemTime::now())

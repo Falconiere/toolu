@@ -19,6 +19,8 @@ pub mod leases;
 pub mod lock;
 /// Sustained-pressure decisions.
 pub mod pressure;
+/// FIFO admission for managed jobs.
+pub mod queue;
 /// Machine sampling.
 pub mod sample;
 /// The resource state and policy.

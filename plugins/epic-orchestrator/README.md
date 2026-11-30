@@ -332,6 +332,8 @@ worktree: it waits up to 30 min for admission (`--no-wait` refuses at once),
 journals each attempt and refusal, and prints the command's stdout whole when
 it is 40 lines or fewer, else its last 40 lines and the `full log` path; a
 failed command prints the last 80 lines of its merged log and that path.
+Jobs sharing a resource root wait in arrival order. A waiter that exits or
+stops refreshing its request loses its place.
 Claude Code workers launch with `--settings <state>/claude-settings.json`,
 which raises their Bash timeouts (15 min default, 90 min ceiling) so one call
 covers a gate. A job runs for at most one hour so it cannot hold a shared slot forever; on
@@ -364,7 +366,9 @@ resource home must still point to the stored results.
 
 Resource sampling runs at most once per 30 seconds. Load above 1.5 times effective
 CPUs, less than 10% available memory, or Linux steal above 25% starts a pressure
-window. Sixty seconds of pressure holds new work. Recovery requires 120 seconds
+window. After 60 seconds of pressure, agents and migrations wait. One managed job
+can still run per resource root. Additional jobs wait and report machine load,
+the load threshold and the running job count. Recovery requires 120 seconds
 below 0.8 times effective CPUs, above 20% available memory and below 10% steal.
 Existing useful jobs keep running. Available memory is `MemAvailable` on Linux
 and free + inactive + speculative pages from `vm_stat` on macOS (the free-page

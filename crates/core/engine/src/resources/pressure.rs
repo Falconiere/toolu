@@ -2,9 +2,13 @@
 //! a machine sample, its strict schema, and the hold that refuses new work
 //! after a minute of load or memory pressure and lifts after two good minutes.
 
+use std::time::SystemTime;
+
 use toolu_runtime::json::ordered::Ordered;
 
-use super::store::safe_integer;
+use super::leases::{LeaseKind, epoch_ms, text};
+use super::sample::sample_resources;
+use super::store::{ResourcePolicy, leases, safe_integer};
 use crate::ledger::jq::number;
 
 /// How old a sample may be before a new one is taken.
@@ -145,6 +149,16 @@ fn optional(value: Option<f64>) -> Ordered {
 }
 
 impl ResourceSample {
+  fn effective_cpus(&self) -> f64 {
+    (self.cpus * (1.0 - self.steal.unwrap_or(0.0))).max(0.1)
+  }
+
+  /// Load threshold adjusted for stolen CPU time.
+  #[must_use]
+  pub fn load_threshold(&self) -> f64 {
+    self.effective_cpus() * 1.5
+  }
+
   /// The sample as TypeScript writes it.
   pub fn to_ordered(&self) -> Ordered {
     let mut entries = vec![
@@ -198,9 +212,8 @@ pub fn advance_pressure(
   }
   let steal = sample.steal.unwrap_or(0.0);
   let memory = sample.available_bytes / sample.total_bytes;
-  let effective = (sample.cpus * (1.0 - steal)).max(0.1);
-  let bad = sample.load > effective * 1.5 || memory < 0.1 || steal > 0.25;
-  let good = sample.load < effective * 0.8 && memory > 0.2 && steal < 0.1;
+  let bad = sample.load > sample.load_threshold() || memory < 0.1 || steal > 0.25;
+  let good = sample.load < sample.effective_cpus() * 0.8 && memory > 0.2 && steal < 0.1;
   let bad_since = bad.then(|| previous.and_then(|p| p.bad_since).unwrap_or(sample.at));
   let good_since = good.then(|| previous.and_then(|p| p.good_since).unwrap_or(sample.at));
   let mut held = previous.is_some_and(|p| p.held);
@@ -217,6 +230,59 @@ pub fn advance_pressure(
     sample: *sample,
     reason: held.then(|| "sustained CPU/load or memory pressure".to_owned()),
   })
+}
+
+/// `freshPressure(state)`: the stored pressure, re-sampled when 30 seconds old.
+///
+/// # Errors
+/// An invalid or backwards sample.
+fn fresh_pressure(state: &mut Ordered, now: SystemTime) -> Result<Pressure, String> {
+  let now_ms = epoch_ms(now);
+  let stored = state.get("pressure").and_then(pressure_of);
+  if let Some(pressure) = stored
+    .as_ref()
+    .filter(|p| now_ms - p.sample.at < PRESSURE_SAMPLE_MS)
+  {
+    return Ok(pressure.clone());
+  }
+  let sample = sample_resources(stored.as_ref().map(|p| &p.sample), now_ms);
+  let next = advance_pressure(stored.as_ref(), &sample)?;
+  state.set("pressure", next.to_ordered());
+  Ok(next)
+}
+
+/// `admitPressure(state, policy)`.
+///
+/// # Errors
+/// `resource hold: <reason>` during a hold, or a sampling failure.
+pub(crate) fn admit_pressure(
+  state: &mut Ordered,
+  policy: &ResourcePolicy,
+  kind: LeaseKind,
+  now: SystemTime,
+) -> Result<(), String> {
+  if !policy.pressure {
+    return Ok(());
+  }
+  let pressure = fresh_pressure(state, now)?;
+  match pressure.reason.filter(|_| pressure.held) {
+    Some(reason) if kind == LeaseKind::Job => {
+      let jobs = leases(state)
+        .iter()
+        .filter(|l| text(l, "type") == Some("job"))
+        .count();
+      if jobs == 0 {
+        return Ok(());
+      }
+      Err(format!(
+        "resource hold: {reason} (load {:.2}, load threshold {:.2}, running managed jobs: {jobs})",
+        pressure.sample.load,
+        pressure.sample.load_threshold()
+      ))
+    }
+    Some(reason) => Err(format!("resource hold: {reason}")),
+    None => Ok(()),
+  }
 }
 
 #[cfg(test)]

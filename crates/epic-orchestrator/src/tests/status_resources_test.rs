@@ -28,13 +28,31 @@ fn status_api_resources_project_real_lease_and_cooldown() {
         "host": "codex", "worktree": "/tmp/worktree"
       }],
       "cooldowns": {"claude": {"until": now + 60_000, "reason": "usage limit"}},
-      "pressure": {"held": false, "badSince": null, "goodSince": null,
-        "reason": null, "sample": {"at": now, "cpus": 4, "load": 1.0,
+      "pressure": {"held": true, "badSince": now - 60000, "goodSince": null,
+        "reason": "sustained CPU/load or memory pressure", "sample": {"at": now, "cpus": 4, "load": 9.0,
         "availableBytes": 800, "totalBytes": 1000, "steal": null}}
     }),
   )
   .expect("state");
   let snapshot = Snapshot::open(&paths, now).expect("resources");
+  assert_host_capacity(&snapshot);
+  let machine = snapshot.machine();
+  assert_eq!(machine["load"], 9.0);
+  assert_eq!(machine["pressure"]["held"], true);
+  assert_eq!(machine["pressure"]["load_threshold"], 6.0);
+  assert_eq!(machine["pressure"]["running_jobs"], 0);
+  write_value(&paths.root.join("policy.json"), &json!({"pressure":false})).expect("disable");
+  let disabled = Snapshot::open(&paths, now).expect("resources").machine();
+  assert_eq!(
+    disabled["pressure"],
+    json!({"enabled":false, "held":false, "reason":null})
+  );
+  assert_eq!(machine["policy"]["max_jobs"], 1);
+  assert!(!machine.to_string().contains("PRIVATE-LEASE-TOKEN"));
+  assert_eq!(snapshot.jobs()["running"], json!([]));
+}
+
+fn assert_host_capacity(snapshot: &Snapshot) {
   let hosts = snapshot.hosts();
   let codex = hosts["items"]
     .as_array()
@@ -52,11 +70,6 @@ fn status_api_resources_project_real_lease_and_cooldown() {
   assert_eq!(codex["running"], 1);
   assert_eq!(claude["reason"], "usage limit");
   assert!(claude["cooldown_until"].as_str().is_some());
-  let machine = snapshot.machine();
-  assert_eq!(machine["load"], 1.0);
-  assert_eq!(machine["policy"]["max_jobs"], 1);
-  assert!(!machine.to_string().contains("PRIVATE-LEASE-TOKEN"));
-  assert_eq!(snapshot.jobs()["running"], json!([]));
 }
 
 #[test]

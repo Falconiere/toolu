@@ -120,7 +120,16 @@ pub(crate) fn fence_cleanup_ownership(
   let recorded = leases(&state)
     .iter()
     .find(|lease| field(lease, "token").as_deref() == Some(token.as_str()));
-  if !recorded.is_some_and(|lease| ours(lease, key, state_dir, &worktree)) {
+  let Some(recorded) = recorded else {
+    if leases(&state).iter().any(|lease| {
+      field(lease, "type").as_deref() == Some("agent")
+        && field(lease, "worktree").as_deref() == Some(worktree.as_str())
+    }) {
+      return Err("recorded agent resource ownership does not match issue".to_owned());
+    }
+    return Ok(Some(Cleanup { root, token }));
+  };
+  if !ours(recorded, key, state_dir, &worktree) {
     return Err("recorded agent resource ownership does not match issue".to_owned());
   }
   match fence_worktree(&root, &token, &worktree, SystemTime::now()) {

@@ -13,8 +13,8 @@ use toolu_state::lock::token;
 use toolu_state::time::{epoch_millis, iso_millis};
 
 use super::lock::{process_alive, whole};
-use super::pressure::{PRESSURE_SAMPLE_MS, Pressure, advance_pressure, pressure_of};
-use super::sample::sample_resources;
+use super::pressure::admit_pressure;
+use super::queue;
 use super::store::{ResourcePolicy, leases, leases_mut, resource_policy, update_resources};
 pub use super::transitions::release_lease;
 use crate::ledger::jq::{number, string};
@@ -125,47 +125,9 @@ pub fn reconcile_resource_jobs(root: &Path) -> Result<usize, String> {
   update_resources(root, reconcile_jobs)
 }
 
-/// `freshPressure(state)`: the stored pressure, re-sampled when 30 seconds old.
-///
-/// # Errors
-/// An invalid or backwards sample.
-pub(crate) fn fresh_pressure(state: &mut Ordered, now: SystemTime) -> Result<Pressure, String> {
-  let now_ms = epoch_ms(now);
-  let stored = state.get("pressure").and_then(pressure_of);
-  if let Some(pressure) = stored
-    .as_ref()
-    .filter(|p| now_ms - p.sample.at < PRESSURE_SAMPLE_MS)
-  {
-    return Ok(pressure.clone());
-  }
-  let sample = sample_resources(stored.as_ref().map(|p| &p.sample), now_ms);
-  let next = advance_pressure(stored.as_ref(), &sample)?;
-  state.set("pressure", next.to_ordered());
-  Ok(next)
-}
-
 /// `Date.now()` as a number; epoch milliseconds stay exact in an f64 until 2^53.
 pub fn epoch_ms(now: SystemTime) -> f64 {
   epoch_millis(now).to_string().parse().unwrap_or(0.0)
-}
-
-/// `admitPressure(state, policy)`.
-///
-/// # Errors
-/// `resource hold: <reason>` during a hold, or a sampling failure.
-pub(crate) fn admit_pressure(
-  state: &mut Ordered,
-  policy: &ResourcePolicy,
-  now: SystemTime,
-) -> Result<(), String> {
-  if !policy.pressure {
-    return Ok(());
-  }
-  let pressure = fresh_pressure(state, now)?;
-  match pressure.reason.filter(|_| pressure.held) {
-    Some(reason) => Err(format!("resource hold: {reason}")),
-    None => Ok(()),
-  }
 }
 
 fn host_limit(req: &LeaseRequest, policy: &ResourcePolicy, host: &str) -> Result<i64, String> {
@@ -268,6 +230,12 @@ fn admit(
     LeaseKind::Agent => policy.max_agents,
     LeaseKind::Job => policy.max_jobs,
   };
+  if req.kind == LeaseKind::Job {
+    let place = queue::position(state, &req.key);
+    if place > 0 {
+      return Err(format!("job capacity exhausted (queued behind {place})"));
+    }
+  }
   if count(live.len()) >= limit {
     return Err(format!("{kind} capacity exhausted ({limit})"));
   }
@@ -293,12 +261,48 @@ fn valid_caps(req: &LeaseRequest) -> Result<(), String> {
 /// An invalid cap, a pressure hold, existing ownership, exhausted capacity, a
 /// cooling host, or a lock or state failure.
 pub fn acquire_lease(root: &Path, req: &LeaseRequest, now: SystemTime) -> Result<Ordered, String> {
+  acquire(root, req, now, false)
+}
+
+/// Acquire a managed job lease, joining or refreshing its FIFO queue under the
+/// same resource lock as admission.
+pub(crate) fn acquire_waiting_lease(
+  root: &Path,
+  req: &LeaseRequest,
+  now: SystemTime,
+) -> Result<Ordered, String> {
+  acquire(root, req, now, true)
+}
+
+/// Remove a waiter after its final refusal.
+pub(crate) fn stop_waiting_for_job(root: &Path, key: &str) -> Result<(), String> {
+  update_resources(root, |state| {
+    queue::remove(state, key);
+    Ok(())
+  })
+}
+
+fn acquire(
+  root: &Path,
+  req: &LeaseRequest,
+  now: SystemTime,
+  waiting: bool,
+) -> Result<Ordered, String> {
   valid_caps(req)?;
   update_resources(root, |state| {
     let policy = resource_policy(root)?;
     reconcile_jobs(state)?;
-    admit_pressure(state, &policy, now)?;
+    if req.kind == LeaseKind::Job {
+      queue::reconcile(state, now)?;
+      if waiting {
+        queue::touch(state, req, now)?;
+      }
+    }
+    admit_pressure(state, &policy, req.kind, now)?;
     admit(state, &policy, req, now)?;
+    if waiting {
+      queue::remove(state, &req.key);
+    }
     let stamp = iso_millis(now);
     let mut lease = Ordered::Object(vec![
       ("token".to_owned(), string(&token())),

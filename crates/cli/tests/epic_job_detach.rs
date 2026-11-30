@@ -244,3 +244,50 @@ fn wait_without_id_claims_only_oldest_and_rejects_foreign_worktree() {
   assert!(String::from_utf8_lossy(&two.stdout).contains("second"));
   assert!(record(&home, &second).unwrap()["delivered_at"].is_string());
 }
+
+#[test]
+fn a_later_request_cannot_take_a_free_slot_from_a_live_waiter() {
+  use toolu_engine::resources::leases::{LeaseKind, LeaseRequest, acquire_lease, release_lease};
+
+  let home = Home::new().unwrap();
+  let work = bound(&home).unwrap();
+  let root = home.path("resources");
+  let held = LeaseRequest {
+    kind: LeaseKind::Job,
+    key: "holder".to_owned(),
+    state_dir: home.path("epic").display().to_string(),
+    host: None,
+    host_cap: None,
+    epic_cap: None,
+    worktree: None,
+  };
+  let lease = acquire_lease(&root, &held, std::time::SystemTime::now()).unwrap();
+  let mut first = home
+    .command(&["epic", "job", "--", "true"])
+    .current_dir(&work)
+    .spawn()
+    .unwrap();
+  // The marker is written after refusal, while this caller owns the only job slot.
+  let marker = root.join("waiting-jobs/detached.json");
+  let deadline = Instant::now() + Duration::from_secs(15);
+  while !marker.exists() {
+    assert!(Instant::now() < deadline, "older job never waited");
+    std::thread::sleep(Duration::from_millis(20));
+  }
+  let Some(toolu_runtime::json::ordered::Ordered::String(token)) = lease.get("token") else {
+    panic!("holder has no token");
+  };
+  release_lease(&root, token).unwrap();
+  let attempt = || wait(&home, &work, &["epic", "job", "--no-wait", "--", "true"]).unwrap();
+  let refused = attempt();
+  first.kill().unwrap();
+  first.wait().unwrap();
+  assert_eq!(refused.status.code(), Some(1));
+  assert!(
+    err(&refused).contains("queued behind 1"),
+    "{}",
+    err(&refused)
+  );
+  let after_exit = attempt();
+  assert!(after_exit.status.success(), "{}", err(&after_exit));
+}

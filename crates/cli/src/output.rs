@@ -32,8 +32,13 @@ fn emit_with(outcome: &Outcome, newline: bool) {
     }
   }
   if let Some(line) = &outcome.stderr {
-    writeln!(std::io::stderr().lock(), "{line}").ok();
+    diagnostic(line);
   }
+}
+
+/// Emit a diagnostic while a long-running command is still waiting.
+pub(crate) fn diagnostic(line: &str) {
+  writeln!(std::io::stderr().lock(), "{line}").ok();
 }
 
 #[cfg(test)]
