@@ -3,7 +3,7 @@
 use toolu_protocol::decision::Decision;
 use toolu_protocol::normalized::NormalizedEvent;
 use toolu_runtime::config::gate_mode::{GateMode, guardrail_warning};
-use toolu_runtime::config::settings::{BASH_ALLOWLIST, BASH_DENYLIST, read_list};
+use toolu_runtime::config::settings::{BASH_ALLOWLIST, BASH_DENYLIST, read_list, read_rules};
 use toolu_runtime::registry::rule::RuleContext;
 use toolu_shell::analysis::{ShellAnalysis, ShellCommand};
 use toolu_shell::rules::matches_rule;
@@ -97,7 +97,11 @@ impl Gate for BashCommands {
     let Some(dir) = gate_settings_dir(ctx) else {
       return Ok(Decision::Allow);
     };
-    let deny = read_list(&dir.join(BASH_DENYLIST))?;
+    let mode = pre_mode(&gate_config(ctx), "bashCommands", ctx, true);
+    let deny = read_rules(
+      &dir.join(BASH_DENYLIST),
+      matches!(mode, GateMode::Ask | GateMode::Block),
+    )?;
     if deny.is_empty() {
       return Ok(Decision::Allow);
     }
@@ -106,7 +110,6 @@ impl Gate for BashCommands {
     if hit == Verdict::Allow {
       return Ok(Decision::Allow);
     }
-    let mode = pre_mode(&gate_config(ctx), "bashCommands", ctx, true);
     let reason = match hit {
       Verdict::Deny(rule) => rule_reason(mode, &rule),
       Verdict::Unknown(why) => unknown_reason(mode, &why),

@@ -36,6 +36,7 @@ pub mod manifest;
 pub mod namespace;
 pub mod process;
 pub mod registry;
+pub mod security;
 pub mod skew;
 pub mod startup;
 pub mod term;

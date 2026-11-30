@@ -2,10 +2,8 @@
 //! agent must answer, what an active fixer owns, and what the resolution audit
 //! still counts.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
 use serde_json::{Map, Value, json};
+use toolu_runtime::security::injection_patterns;
 
 use crate::json::{array, has_key, jq_string, nil, or, text};
 
@@ -20,22 +18,6 @@ const CI_REVIEWERS: [&str; 4] = [
 pub(crate) fn is_ci_reviewer(login: &str) -> bool {
   CI_REVIEWERS.contains(&login)
 }
-
-const INJECTION: [&str; 6] = [
-  "ignore (all |any |the )?(previous|prior|above|earlier) (instructions|prompts?|rules)",
-  "disregard (all |any |the |your )?(previous|prior|system|above) ",
-  "you are (now )?(an? )?(ai|assistant|llm|language model|claude|codex|copilot)",
-  "(^|\\n)\\s*(system|assistant)\\s*:",
-  "<(system|instructions?)>",
-  "(run|execute) (the following|this|these) (command|shell|script)",
-];
-
-static INJECTION_RE: LazyLock<Vec<(&'static str, Option<Regex>)>> = LazyLock::new(|| {
-  INJECTION
-    .iter()
-    .map(|source| (*source, Regex::new(&format!("(?i){source}")).ok()))
-    .collect()
-});
 
 /// The thread sets of one tick.
 #[derive(Debug, Default)]
@@ -76,7 +58,7 @@ fn author_class(comment: Option<&Value>) -> &'static str {
 }
 
 fn injection(non_author: &[&Value]) -> Option<&'static str> {
-  INJECTION_RE.iter().find_map(|(source, re)| {
+  injection_patterns().iter().find_map(|(source, re)| {
     let re = re.as_ref()?;
     non_author
       .iter()

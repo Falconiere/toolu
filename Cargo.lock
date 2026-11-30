@@ -1693,6 +1693,7 @@ version = "10.5.0"
 dependencies = [
  "clap",
  "nix",
+ "regex",
  "ring",
  "serde",
  "serde_json",

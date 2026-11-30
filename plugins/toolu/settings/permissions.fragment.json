@@ -1,36 +1,3 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(*)",
-      "Bash(plugins/ast-grep/hooks/dist/ast-grep.js:*)",
-      "Bash(.claude/worktrees/*/plugins/ast-grep/hooks/dist/ast-grep.js:*)",
-      "Bash(ast-grep:*)",
-      "Bash(bun install:*)",
-      "Bash(bun run:*)",
-      "Bash(bun test:*)",
-      "Bash(bun x:*)",
-      "Bash(git add:*)",
-      "Bash(git branch:*)",
-      "Bash(git checkout --:*)",
-      "Bash(git checkout -b:*)",
-      "Bash(git commit:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git push:*)",
-      "Bash(git status)",
-      "Bash(ls:*)",
-      "Bash(mkdir:*)",
-      "Bash(node ./*:*)",
-      "Bash(pwd)",
-      "Bash(sg:*)",
-      "Bash(which:*)"
-    ],
-    "deny": [
-      "Bash(chmod 777:*)",
-      "Bash(dd if=/dev/zero:*)",
-      "Bash(mkfs:*)",
-      "Bash(rm -rf /)",
-      "Bash(sudo rm:*)"
-    ]
-  }
+  "permissions": {}
 }

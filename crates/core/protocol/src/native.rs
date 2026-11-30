@@ -4,18 +4,18 @@
 //! Claude-shaped payload, so `OpenCode` uses Claude's names; its own hook names
 //! are mapped in `crate::opencode::event`.
 //! `None` marks an event the host does not have.
-//! Muse's `Notification`, `SubagentStop` and `PostToolUseFailure` have
-//! no corresponding [`HostEvent`] and do not reverse-map.
+//! Muse's `Notification` and `SubagentStop` have no corresponding [`HostEvent`].
 
 use crate::event::HostEvent;
 use crate::host::Host;
 
 /// Cursor names that only map back: Cursor splits tool events by kind.
-const CURSOR_ALIASES: [(&str, HostEvent); 4] = [
+const CURSOR_ALIASES: [(&str, HostEvent); 5] = [
   ("beforeMCPExecution", HostEvent::ToolPre),
   ("afterFileEdit", HostEvent::ToolPost),
   ("afterShellExecution", HostEvent::ToolPost),
   ("afterMCPExecution", HostEvent::ToolPost),
+  ("postToolUseFailure", HostEvent::ToolPost),
 ];
 
 /// `host`'s name for `event`, or `None` when the host has no such event.
@@ -34,7 +34,7 @@ pub fn native_event(host: Host, event: HostEvent) -> Option<&'static str> {
 /// The host event a native name stands for. A name two events share maps to
 /// the first in [`HostEvent::ALL`]; host-specific aliases only map back.
 pub fn canonical_event(host: Host, native: &str) -> Option<HostEvent> {
-  if host == Host::Claude && native == "PostToolUseFailure" {
+  if matches!(host, Host::Claude | Host::Muse) && native == "PostToolUseFailure" {
     return Some(HostEvent::ToolPost);
   }
   let row = HostEvent::ALL

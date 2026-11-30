@@ -28,19 +28,14 @@ fn names(hook: Hook, subject: Option<&str>) -> Vec<String> {
 
 #[test]
 fn a_tool_runs_only_the_entries_its_matcher_selects() {
-  assert_eq!(
-    names(Hook::ToolBefore, Some("Edit")),
-    ["hook pre-tools --event PreToolUse --plugin-root /p"]
-  );
+  let pre = "hook pre-tools --event PreToolUse --plugin-root /p";
+  for name in ["Edit", "Read", "mcp__context7__query"] {
+    assert_eq!(names(Hook::ToolBefore, Some(name)), [pre]);
+  }
   assert_eq!(
     names(Hook::ToolBefore, Some("Agent")),
-    ["hook agent-tier --event PreToolUse --plugin-root /p"]
+    [pre, "hook agent-tier --event PreToolUse --plugin-root /p"]
   );
-  assert_eq!(
-    names(Hook::ToolBefore, Some("mcp__context7__query")),
-    Vec::<String>::new()
-  );
-  assert_eq!(names(Hook::ToolBefore, Some("Read")), Vec::<String>::new());
   assert_eq!(
     names(Hook::ToolAfter, Some("apply_patch")),
     ["hook post-tools --event PostToolUse --plugin-root /p"]

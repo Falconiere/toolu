@@ -50,6 +50,14 @@ pub fn settings_dir(roots: &Roots, plugin_root: Option<&Path>) -> Option<PathBuf
 /// `<path>: <reason>` when the file exists but cannot be read, so a deny list
 /// never silently reads as empty.
 pub fn read_list(path: &Path) -> Result<Vec<String>, String> {
+  read_rules(path, false)
+}
+
+/// Read active rules, including shipped strict rules when enforcement is requested.
+///
+/// # Errors
+/// Returns the read error for an existing settings file.
+pub fn read_rules(path: &Path, strict: bool) -> Result<Vec<String>, String> {
   if !is_file(path) {
     return Ok(Vec::new());
   }
@@ -58,6 +66,13 @@ pub fn read_list(path: &Path) -> Result<Vec<String>, String> {
   let body = text.strip_suffix('\n').unwrap_or(&text);
   let lines = body
     .split('\n')
+    .map(|line| {
+      if strict {
+        line.strip_prefix("# strict: ").unwrap_or(line)
+      } else {
+        line
+      }
+    })
     .filter(|line| {
       let rest = line.trim_start_matches(is_js_space);
       !rest.is_empty() && !rest.starts_with('#')

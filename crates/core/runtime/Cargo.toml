@@ -12,6 +12,7 @@ clap.workspace = true
 # `geteuid` for the ownership rule of `git` discovery (#415); `gethostname`
 # for the machine name of the epic status API (#657).
 nix = { workspace = true, features = ["fs", "hostname", "user"] }
+regex.workspace = true
 ring.workspace = true
 serde.workspace = true
 serde_json.workspace = true

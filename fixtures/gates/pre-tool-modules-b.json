@@ -648,7 +648,7 @@
     },
     {
       "host": "claude",
-      "settings": {},
+      "settings": {"bash-denylist.txt": "node -e\n"},
       "config": {
         "version": 1
       },
@@ -1466,19 +1466,19 @@
       "host": "claude",
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
-      "name": "quality-gate: git push is denied during a failing gate",
+      "name": "quality-gate: git push proceeds with a recorded failure",
       "command": "git push origin feat/x",
-      "expect": "deny",
-      "has": ["BLOCKED: quality gate failing"]
+      "expect": "advisory",
+      "has": ["the quality gate is failing"]
     },
     {
       "host": "claude",
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
-      "name": "quality-gate: git -C <path> push is denied",
-      "expect": "deny",
+      "name": "quality-gate: git -C <path> push reports the target failure",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ],
       "fixture": {
         "kind": "tool",
@@ -1495,9 +1495,10 @@
       "host": "claude",
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
-      "name": "quality-gate: a push reached through && is denied",
+      "name": "quality-gate: a push reached through && reports the failure",
       "command": "git add -A && git push",
-      "expect": "deny"
+      "expect": "advisory",
+      "has": ["quality gate is failing"]
     },
     {
       "host": "claude",
@@ -1512,7 +1513,8 @@
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
       "name": "quality-gate: an Edit tool call is untouched",
-      "expect": "silent",
+      "expect": "advisory",
+      "has": ["outside the project"],
       "fixture": {
         "kind": "tool",
         "event": "PreToolUse",
@@ -1600,7 +1602,7 @@
       "gate": "{\"status\":\"failing\",\"reason\":\"oxlint: 2 errors\",\"violations\":\"src/a.ts:1 no-explicit-any\"}\n",
       "name": "quality-gate: the failure reason and violations reach the user",
       "command": "git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
         "oxlint: 2 errors",
         "no-explicit-any"
@@ -1612,9 +1614,9 @@
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
       "name": "quality-gate: a push behind sudo (#283 item 8)",
       "command": "sudo -u me git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ],
       "deviation": "#283 item 8: bash did not see this commit or push"
     },
@@ -1624,9 +1626,9 @@
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
       "name": "quality-gate: /usr/bin/git push (#283 item 8)",
       "command": "/usr/bin/git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ],
       "deviation": "#283 item 8: bash did not see this commit or push"
     },
@@ -1636,9 +1638,9 @@
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
       "name": "quality-gate: a push inside bash -c (#283 item 8)",
       "command": "bash -c 'git push'",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ],
       "deviation": "#283 item 8: bash did not see this commit or push"
     },
@@ -1648,8 +1650,8 @@
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
       "name": "quality-gate: a push behind timeout (#283 item 8)",
       "command": "timeout 120 git push",
-      "expect": "deny",
-      "has": ["BLOCKED: quality gate failing"],
+      "expect": "advisory",
+      "has": ["the quality gate is failing"],
       "deviation": "#283 item 8: bash did not see this commit or push"
     },
     {
@@ -1658,8 +1660,8 @@
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
       "name": "quality-gate: a push through xargs (#283 item 8)",
       "command": "echo main | xargs git push origin",
-      "expect": "deny",
-      "has": ["BLOCKED: quality gate failing"],
+      "expect": "advisory",
+      "has": ["the quality gate is failing"],
       "deviation": "#283 item 8: bash did not see this commit or push"
     },
     {
@@ -1668,7 +1670,7 @@
       "gate": "{\"status\":\"failing\",\"reason\":{\"tool\":\"oxlint\",\"errors\":2},\"violations\":[\"a.ts\",\"b.ts\"]}\n",
       "name": "quality-gate: non-string reason and violations print as jq -r does",
       "command": "git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
         "\"tool\": \"oxlint\"",
         "[\n  \"a.ts\","
@@ -1679,9 +1681,9 @@
       "settings": {},
       "name": "quality-gate: outside a git repository the working directory is the root",
       "command": "git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ],
       "setup": [
         {
@@ -1717,11 +1719,11 @@
       "host": "codex",
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
-      "name": "quality-gate: codex blocks a push",
+      "name": "quality-gate: Codex advises on a push",
       "command": "git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ]
     },
     {
@@ -1773,9 +1775,9 @@
       "host": "claude",
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"r2\",\"source\":\"ts\",\"file\":\"/p/b.ts\",\"violations\":\"v1\\nv2\\n\",\"entries\":{},\"updatedAt\":\"2026-09-29T00:00:00Z\"}\n",
-      "name": "quality-gate: a multi-slot gate file blocks with its joined violations",
+      "name": "quality-gate: a multi-slot gate file reports its joined violations",
       "command": "git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
         "r2",
         "v1\nv2"
@@ -1787,7 +1789,7 @@
       "gate": "{\"status\":\"failing\",\"reason\":null}\n",
       "name": "quality-gate: a null reason falls back to the default",
       "command": "git push",
-      "expect": "deny",
+      "expect": "advisory",
       "has": [
         "Quality gate failing"
       ]
@@ -1796,10 +1798,10 @@
       "host": "claude",
       "settings": {},
       "gate": "{\"status\":\"failing\",\"reason\":\"forced\",\"violations\":\"\"}\n",
-      "name": "quality-gate: the Shell tool's push is denied",
-      "expect": "deny",
+      "name": "quality-gate: the Shell tool reports the failure before push",
+      "expect": "advisory",
       "has": [
-        "BLOCKED: quality gate failing"
+        "the quality gate is failing"
       ],
       "fixture": {
         "kind": "tool",

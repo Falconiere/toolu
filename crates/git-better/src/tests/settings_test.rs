@@ -35,10 +35,10 @@ fn loaded(config: Option<&str>) -> Settings {
 }
 
 #[test]
-fn the_defaults_block_and_require_a_scope() {
+fn the_defaults_advise_and_require_a_scope() {
   assert_eq!(loaded(None), Settings::default());
   let defaults = Settings::default();
-  assert_eq!(defaults.mode, Mode::Block);
+  assert_eq!(defaults.mode, Mode::Advise);
   assert_eq!(
     defaults.format,
     Format {
@@ -91,7 +91,7 @@ fn a_value_that_cannot_be_read_keeps_its_default_and_is_reported() {
   let settings = loaded(Some(
     r#"{"version":1,"gitBetter":{"mode":"loud","requireScope":"yes","types":["Feat"]}}"#,
   ));
-  assert_eq!(settings.mode, Mode::Block);
+  assert_eq!(settings.mode, Mode::Advise);
   assert!(settings.format.scope);
   assert_eq!(settings.types, Settings::default().types);
   assert_eq!(
@@ -103,7 +103,7 @@ fn a_value_that_cannot_be_read_keeps_its_default_and_is_reported() {
     ]
   );
   let shape = loaded(Some(r#"{"version":1,"gitBetter":true}"#));
-  assert_eq!(shape.mode, Mode::Block);
+  assert_eq!(shape.mode, Mode::Advise);
   assert_eq!(
     shape.notes,
     ["gitBetter must be an object; its defaults apply"]
@@ -118,7 +118,7 @@ fn an_invalid_config_keeps_enforcing_the_defaults() {
   assert!(
     settings.notes[0].starts_with("invalid config (")
       && settings.notes[0]
-        .ends_with("unknown top-level key 'unknownKey'); gitBetter uses its defaults"),
+        .ends_with("unknown top-level key 'unknownKey'); gitBetter enforces block"),
     "{:?}",
     settings.notes
   );

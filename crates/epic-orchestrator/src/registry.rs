@@ -36,6 +36,37 @@ pub(crate) fn read(paths: &Paths) -> Result<Value, String> {
   Ok(value)
 }
 
+/// Visit the saved launch identities of currently registered graph members.
+pub(crate) fn workers(paths: &Paths, mut visit: impl FnMut(&str, &Value)) -> Result<(), String> {
+  let registry = read(paths)?;
+  for epic in registry
+    .get("epics")
+    .and_then(Value::as_array)
+    .into_iter()
+    .flatten()
+  {
+    let Some(dir) = epic["state_dir"].as_str().map(std::path::Path::new) else {
+      continue;
+    };
+    let graph = crate::disk::read_value(&dir.join("graph.json"))?;
+    for issue in graph
+      .get("issues")
+      .and_then(Value::as_array)
+      .into_iter()
+      .flatten()
+    {
+      let Some(key) = issue["key"].as_str() else {
+        continue;
+      };
+      let record = crate::disk::read_value(&dir.join("issues").join(format!("{key}.json")))?;
+      if record.is_object() {
+        visit(key, &record);
+      }
+    }
+  }
+  Ok(())
+}
+
 #[cfg(test)]
 #[path = "tests/registry_test.rs"]
 mod tests;

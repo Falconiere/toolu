@@ -4,6 +4,7 @@
 //! tree-sitter-bash, which recovers a partial tree from a syntax error, and
 //! walked into flat records. See `docs/shell-analysis.md`.
 
+pub mod access;
 pub mod analysis;
 mod argv;
 mod command;

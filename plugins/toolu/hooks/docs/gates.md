@@ -25,7 +25,7 @@ mode you configure.
 | Gate | `strict` | **`balanced`** (default) | `relaxed` |
 |------|----------|--------------------------|-----------|
 | `pushReview` | block | **advise** | advise |
-| `qualityGate` | block | **block** | advise |
+| `qualityGate` | block | **advise** | advise |
 | `commitGate` | block | **advise** | off |
 | `planLedger` | block | **advise** | off |
 | `docsSync` | block | **advise** | off |
@@ -38,12 +38,7 @@ mode you configure.
 
 ## Security guardrails
 
-`protectedFiles` and `bashCommands` advise under the balanced
-and relaxed presets: the agent is told what fired and nothing is held. Set an
-individual mode to `ask` for a per-call prompt or `block` for a hard deny. An
-explicit `ask` fails closed: where the host cannot prompt it degrades to
-`block`, not silence. The mcp-blocker guardrail was retired: MCP tools are no
-longer gated.
+The balanced preset warns on credential exposure, suspected prompt injection in returned text and identifiable file access outside trusted directories. Shipped command-name and ordinary file rules apply only in blocking or prompting modes. Custom rules follow the selected mode. See the [configuration guide](../../../../docs/config.md#security-warnings).
 
 ### Choosing the hard denies or prompts
 

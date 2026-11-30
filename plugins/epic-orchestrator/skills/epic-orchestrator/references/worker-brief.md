@@ -21,6 +21,8 @@ The launch tests fail if any placeholder goes unfilled for a host or tracker. --
 
 # Epic worker brief — {{ISSUE_REF}}
 
+Keep the terminal session name assigned by the epic engine.
+
 You are the worker for exactly one sub-issue of epic {{EPIC_REF}}. An
 orchestrator session launched you in this herdr worktree, runs other issues in
 parallel beside you, and its engine owns the merge queue. It cannot see your

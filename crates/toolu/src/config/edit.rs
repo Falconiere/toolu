@@ -16,6 +16,12 @@ use super::place;
 
 /// Set `key` to `raw` in the user file, or the project file when `project` is set.
 pub(super) fn set(ctx: &Ctx, key: &str, raw: &str, project: bool) -> Outcome {
+  if project && key.split('.').next() == Some("security") {
+    return Outcome::failed(
+      Exit::Usage,
+      "toolu config set: security settings belong in the user config".to_owned(),
+    );
+  }
   if key.split('.').any(str::is_empty) {
     return Outcome::failed(
       Exit::Usage,

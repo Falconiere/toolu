@@ -1,4 +1,4 @@
-//! Pre-tool quality gate: a recorded failure blocks push.
+//! Pre-tool quality gate: a recorded failure follows the configured push policy.
 
 use toolu_protocol::decision::Decision;
 use toolu_protocol::normalized::NormalizedEvent;
@@ -95,7 +95,9 @@ impl Gate for QualityGate {
     }
     let reason = field(&doc, "reason", "Quality gate failing");
     let violations = field(&doc, "violations", "");
-    decided(mode, format!("{}\n{reason}\n{violations}", lead(mode)))
+    let mut message = format!("{}\n{reason}\n{violations}", lead(mode));
+    toolu_runtime::security::mask_credentials(&mut message);
+    decided(mode, message)
   }
 }
 

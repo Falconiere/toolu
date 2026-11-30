@@ -70,6 +70,7 @@ key under `epic` is refused: it belongs in `toolu/secrets.json`.
                "surfaces": ["README.md", "docs/*.md", "*/SKILL.md", "AGENTS.md", "CLAUDE.md"],
                "surfaceExcludes": ["docs/releases/*"],
                "codeSurfaces": ["*.ts", "*.rs", "*.sh", "*plugin.json"] },
+  "security":   { "additionalRoots": ["/absolute/path/to/shared"] },
   "telemetry":  { "enabled": true },
   "agentTier":  { "mode": "advise|block|off" },
   "planLedger": { "blockOnUncoveredAcs": false },
@@ -123,7 +124,7 @@ is unchanged. Older reports without the inventory require a new review.
 
 ### Semantic branches and commits with git-better
 
-When the `git-better` plugin is selected, its `semantic-git` rule checks every Bash/Shell command that commits or names a new branch. `gitBetter.mode` is `block` (the default: deny and explain the fix), `advise` (explain only) or `off`. `requireScope` (default `true`) requires `type(scope):` subjects, `requireRef` (default `false`) requires an issue reference in branch names, and `allowWip` (default `true`) allows `wip` commits off the base branch. `types` replaces the commit types, which otherwise come from `commit-prefixes.txt`. `notes` (default `true`) lets the `commit-note` rule attach a provenance note to each commit under `refs/notes/git-better`, and `areaRoots` adds directories whose children count as areas of their own, after `crates`, `packages`, `apps`, `libs`, `plugins`, `services` and `modules`. `sessionContext` (default `true`) lets the `session-start` hook summarize the current branch. A value the plugin cannot read keeps its default and is reported, so enforcement never turns off by accident. Under the `strict` gate preset the core `commitGate` blocks a `wip:` subject before git-better sees it; add `wip` to `commit-prefixes.txt` to allow it. See [git-better](../plugins/git-better/README.md).
+When the `git-better` plugin is selected, its `semantic-git` rule checks every Bash/Shell command that commits or names a new branch. `gitBetter.mode` defaults to `advise`, which explains a format issue and allows the command. Set it to `block` to enforce the format or `off` to skip it. The strict preset defaults to `block`. `requireScope` (default `true`) requires `type(scope):` subjects, `requireRef` (default `false`) requires an issue reference in branch names, and `allowWip` (default `true`) allows `wip` commits off the base branch. `types` replaces the commit types, which otherwise come from `commit-prefixes.txt`. `notes` (default `true`) lets the `commit-note` rule attach a provenance note to each commit under `refs/notes/git-better`, and `areaRoots` adds directories whose children count as areas of their own, after `crates`, `packages`, `apps`, `libs`, `plugins`, `services` and `modules`. `sessionContext` (default `true`) lets the `session-start` hook summarize the current branch. A value the plugin cannot read keeps its default and is reported, so enforcement never turns off by accident. Under the `strict` gate preset the core `commitGate` blocks a `wip:` subject before git-better sees it; add `wip` to `commit-prefixes.txt` to allow it. See [git-better](../plugins/git-better/README.md).
 
 ### Loader (`toolu_runtime::config`)
 
@@ -263,7 +264,7 @@ gate still speaks rather than silently doing nothing.
 | Gate | `strict` | **`balanced`** | `relaxed` |
 |------|----------|----------------|-----------|
 | `pushReview` | block | **advise** | advise |
-| `qualityGate` | block | **block** | advise |
+| `qualityGate` | block | **advise** | advise |
 | `commitGate` | block | **advise** | off |
 | `planLedger` | block | **advise** | off |
 | `docsSync` | block | **advise** | off |
@@ -272,50 +273,21 @@ gate still speaks rather than silently doing nothing.
 | `bashCommands` ⚠️ | block | **advise** | advise |
 | `protectedFiles` ⚠️ | block | **advise** | advise |
 
-> ### ⚠️ The two guardrails ADVISE by default — they can prompt or deny
->
-> `protectedFiles` and `bashCommands` ship as advisory: a
-> matching `node -e` or `.env` write tells the agent what fired and stops
-> nothing, so a coding agent is never held. The old hard deny
-> could not be answered even when the user explicitly wanted the edit, and its
-> own message claimed an override that did not exist — so the work moved to
-> `Bash`, which the check never inspected ([#176]).
->
-> Choose your own firmness per gate: `"mode": "ask"` prompts you (and prompts
-> honestly: one approval covers one call), `"mode": "block"` restores the hard
-> deny, `"mode": "off"` goes silent.
->
-> [#176]: https://github.com/Falconiere/toolu/issues/176
+Under the shipped defaults, Git and Bash operations proceed through Toolu. A red quality gate, missing review or commit format issue produces an advisory. Host permissions, repository hooks and remote branch protections still apply.
 
-Both are ordinary gates now: `block` / `ask` / `advise` / `off` all work.
-One rule keeps an explicit `ask` honest: on a host that cannot prompt, a
-guardrail `ask` degrades to **`block`** rather than `advise`, so it fails
-closed where no human can answer. The shipped default avoids `ask` entirely.
+### Security warnings
 
-`protectedFiles` also covers `Bash`/`Shell`: a command that would write a
-protected path via a redirect, `tee`, `sed -i`/`perl -i`, `cp`/`mv`/`install`,
-`dd of=`, `python -c open(..., "w"/"a")`, or a substitution inside an unquoted
-heredoc is caught the same as a structured `Edit`/`Write` — best-effort
-detection, not a full shell grammar.
+Toolu checks locally for visible credential values or credential file accesses, high-confidence prompt injection in returned text, and identifiable file accesses outside the project. Each category produces at most one advisory per tool event. A credential warning names the type, and a prompt-injection warning names the tool. Both omit the matched text.
 
-Precedence is `gates.<name>.mode` → the legacy top-level key (`docsSync.mode`,
-`agentTier.mode` only) → the preset table → `balanced`. An unrecognized value
-warns once on stderr and falls through, so a typo never silently opens a gate.
+The active repository, its registered worktrees and their Git metadata are related. Add other trusted directories to the **user** `toolu.config.json` using existing absolute paths.
 
-Two consequences worth stating plainly:
+```json
+{ "security": { "additionalRoots": ["/absolute/path/to/shared"] } }
+```
 
-- **`gates.bashCommands: "off"` is a security decision, not a convenience
-  one.** It disables the whole `settings/bash-denylist.txt` check, including
-  the `node -e` / `bun -e` arbitrary-code-execution rules. `advise` (the
-  default) only tells the agent the rule fired; `ask` prompts you; `block`
-  denies; `off` removes it.
-- **`permissions.deny` in Claude Code settings overrides a hook's `ask`.** A
-  command denied there is denied outright and toolu never gets to prompt.
-  `permissions.allow` does *not* have that power — an allowlisted command still
-  reaches these gates. This is why toolu's shipped
-  `settings/permissions.fragment.json` no longer denies `git push --force` or
-  `node -e`: those are gate decisions now, and a deny rule would silently
-  outrank the mode you configured.
+Paths resolve from the action's working directory and follow symlinks, including parents of new files. Shell checks cover statically visible file operands and redirections. A child process can choose another path at runtime. A result check requires output from the host, and the agent may already have seen a returned credential. Muse also supplies error text for failed calls. Codex can return empty output without an exit status, and Cursor can omit the post-hook for a failed shell command. Toolu can still report an existing quality failure on the next push.
+
+Custom entries in `settings/bash-denylist.txt` and `settings/protected-files.txt` follow their gate mode. Lines prefixed with `# strict: ` apply in `block` and `ask` modes. An explicit guardrail `ask` becomes a block on hosts that cannot prompt. The optional permissions fragment delegates permissions to the host. Upgrades preserve edited settings files.
 
 `qualityGate` in `block` mode stops `git push` and nothing else — commits,
 reads, searches, edits, and running commands stay open while the gate is red.

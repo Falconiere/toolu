@@ -23,6 +23,7 @@ pub(crate) struct Session<'a> {
   /// Roots over that environment, for gating and state paths.
   pub(crate) roots: Roots,
   pub(crate) config_root: PathBuf,
+  pub(super) additional_roots: Vec<PathBuf>,
   pub(crate) project_root: PathBuf,
   pub(crate) options: &'a DispatchOptions<'a>,
 }
@@ -82,6 +83,7 @@ impl<'a> Session<'a> {
       roots: Roots::new(env.clone(), Some(host)),
       env,
       config_root,
+      additional_roots: super::security_paths::approved(config.data.get("security")),
       project_root,
       options,
     };

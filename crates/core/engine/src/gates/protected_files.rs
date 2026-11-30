@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use toolu_protocol::decision::Decision;
 use toolu_protocol::normalized::NormalizedEvent;
 use toolu_runtime::config::gate_mode::{GateMode, guardrail_warning};
-use toolu_runtime::config::settings::{PROTECTED_FILES, read_list};
+use toolu_runtime::config::settings::{PROTECTED_FILES, read_rules};
 use toolu_runtime::registry::rule::RuleContext;
 use toolu_shell::writes::write_targets;
 
@@ -157,18 +157,21 @@ impl Gate for ProtectedFiles {
     let Some(dir) = gate_settings_dir(ctx) else {
       return Ok(Decision::Allow);
     };
-    let rules: Vec<_> = read_list(&dir.join(PROTECTED_FILES))?
-      .into_iter()
-      .map(Rule::new)
-      .collect();
+    let shell = matches!(event, NormalizedEvent::ShellPre { .. });
+    let mode = pre_mode(&gate_config(ctx), "protectedFiles", ctx, shell);
+    let rules: Vec<_> = read_rules(
+      &dir.join(PROTECTED_FILES),
+      matches!(mode, GateMode::Ask | GateMode::Block),
+    )?
+    .into_iter()
+    .map(Rule::new)
+    .collect();
     if rules.is_empty() {
       return Ok(Decision::Allow);
     }
-    let shell = matches!(event, NormalizedEvent::ShellPre { .. });
     let Some(hit) = first_hit(candidates(event, ctx), &rules, ctx, shell) else {
       return Ok(Decision::Allow);
     };
-    let mode = pre_mode(&gate_config(ctx), "protectedFiles", ctx, shell);
     decided(mode, reason(mode, &hit))
   }
 }

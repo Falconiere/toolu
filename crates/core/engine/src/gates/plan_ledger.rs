@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 
 use toolu_protocol::decision::Decision;
 use toolu_protocol::normalized::NormalizedEvent;
-use toolu_protocol::text::Text;
 use toolu_runtime::config::gate_mode::GateMode;
 use toolu_runtime::host::roots::Roots;
 use toolu_runtime::json::ordered::Ordered;
@@ -98,7 +97,7 @@ fn steps_decision(
   }
   decided(
     mode,
-    format!("plan-ledger: push blocked — steps not fresh-green:\n{blocked}\n\nrun: {RUN} {hint}"),
+    format!("plan-ledger: steps not fresh-green:\n{blocked}\n\nrun: {RUN} {hint}"),
   )
 }
 
@@ -155,12 +154,13 @@ fn check_ledger(check: &mut Check<'_>) -> Result<Decision, String> {
     return Ok(Decision::Allow);
   }
   let Some(read) = read_ledger(file) else {
-    let reason = Text::new(format!(
-      "plan-ledger: unparseable ledger at {}; delete and re-run `{RUN} <plan_doc>`",
-      file.display()
-    ))
-    .map_err(|err| err.to_string())?;
-    return Ok(Decision::Deny { reason });
+    return decided(
+      *mode,
+      format!(
+        "plan-ledger: unparseable ledger at {}; delete and re-run `{RUN} <plan_doc>`",
+        file.display()
+      ),
+    );
   };
   let ledger = read.value;
   if let Some(decision) = schema_or_empty(&ledger, file, *mode)? {
@@ -181,7 +181,7 @@ fn check_ledger(check: &mut Check<'_>) -> Result<Decision, String> {
     return decided(
       *mode,
       format!(
-        "plan-ledger: push blocked — uncovered spec AC id(s):\n{uncovered}\n\ncover with a fresh-green step referencing it in ac_refs, or set planLedger.blockOnUncoveredAcs=false"
+        "plan-ledger: uncovered spec AC id(s):\n{uncovered}\n\ncover with a fresh-green step referencing it in ac_refs, or set planLedger.blockOnUncoveredAcs=false"
       ),
     );
   }

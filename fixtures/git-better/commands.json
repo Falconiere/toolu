@@ -23,27 +23,27 @@
       "expect": "allow"
     },
     {
-      "name": "a plain subject is denied with an example",
+      "name": "a plain subject gets an advisory with an example",
       "command": "git commit -am 'Fixed stuff.'",
-      "expect": "deny",
+      "expect": "advise",
       "contains": "  <type>(<area>): <what changed>"
     },
     {
-      "name": "a conventional subject without intent is denied",
+      "name": "a conventional subject without intent gets an advisory",
       "command": "git commit -m 'feat(cli): add x'",
-      "expect": "deny",
+      "expect": "advise",
       "contains": "add an `Intent:` trailer"
     },
     {
-      "name": "a spaced BREAKING CHANGE is denied",
+      "name": "a spaced BREAKING CHANGE gets an advisory",
       "command": "git commit -m 'feat(cli)!: drop x' -m 'Intent: y\nBREAKING CHANGE: z'",
-      "expect": "deny",
+      "expect": "advise",
       "contains": "write `BREAKING-CHANGE:`"
     },
     {
-      "name": "a new branch that is not semantic is denied",
+      "name": "a new branch that is not semantic gets an advisory",
       "command": "git checkout -b My_Branch",
-      "expect": "deny",
+      "expect": "advise",
       "contains": "  <type>/my-branch"
     },
     {
@@ -68,9 +68,9 @@
       "expect": "allow"
     },
     {
-      "name": "wip is denied on the base branch",
+      "name": "wip gets an advisory on the base branch",
       "command": "git commit -m 'wip: half done'",
-      "expect": "deny",
+      "expect": "advise",
       "contains": "allowed only off the base branch"
     },
     {
@@ -80,11 +80,11 @@
       "expect": "allow"
     },
     {
-      "name": "advise mode explains without blocking",
+      "name": "explicit block mode denies a non-semantic commit",
       "command": "git commit -m 'fix stuff'",
-      "config": "{\"version\":1,\"gitBetter\":{\"mode\":\"advise\"}}",
-      "expect": "advise",
-      "contains": "gitBetter.mode is advise"
+      "config": "{\"version\":1,\"gitBetter\":{\"mode\":\"block\"}}",
+      "expect": "deny",
+      "contains": "git-better blocked this command"
     },
     {
       "name": "off mode checks nothing",

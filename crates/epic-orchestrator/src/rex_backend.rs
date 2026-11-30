@@ -1,6 +1,9 @@
 //! Maps one herdr [`Call`] onto the Rex driver, answering with the same
 //! `result`/`error` JSON shapes the herdr socket and the tmux backend return.
 
+mod bindings;
+
+use bindings::Bindings;
 use std::path::Path;
 use std::time::Duration;
 
@@ -11,10 +14,24 @@ use toolu_runtime::env::Env;
 
 use crate::herdr::Call;
 use crate::hosts::{HostKind, parse_host_kind};
+use crate::pane_call::listed_row;
 
 /// Run `call` against Rex and return herdr-shaped reply text.
-pub(crate) fn execute(call: &Call, env: &Env) -> String {
-  render(dispatch(&Rex::new(env), call))
+pub(crate) fn execute(
+  call: &Call,
+  env: &Env,
+  paths: &crate::paths::Paths,
+  launch: Option<&Path>,
+) -> String {
+  let rex = Rex::new(env);
+  render(Bindings::load(paths, launch).and_then(|bindings| {
+    if matches!(call, Call::AgentList) {
+      return agent_list(&rex, &bindings).map(Reply::Object);
+    }
+    let mut call = call.clone();
+    bindings.address(&mut call);
+    dispatch(&rex, &call)
+  }))
 }
 
 enum Reply {
@@ -86,8 +103,8 @@ fn dispatch_workspace(rex: &Rex, call: &Call) -> Result<Reply, RexError> {
     Call::PaneInfo { pane_id } => rex
       .block_pid(pane_id)
       .map(|pid| Reply::Object(json!({"process_info": {"shell_pid": pid}}))),
-    Call::AgentList => agent_list(rex).map(Reply::Object),
-    Call::Start { .. }
+    Call::AgentList
+    | Call::Start { .. }
     | Call::Prompt { .. }
     | Call::Read { .. }
     | Call::SendKeys { .. }
@@ -191,49 +208,28 @@ fn pane_list(rex: &Rex, workspace_id: &str) -> Result<Value, RexError> {
   Ok(json!({"panes": [{"pane_id": pane_id}]}))
 }
 
-fn agent_list(rex: &Rex) -> Result<Value, RexError> {
-  let sessions = rex.list_sessions()?;
+fn agent_list(rex: &Rex, bindings: &Bindings) -> Result<Value, RexError> {
+  let sessions = rex.session_rows()?;
   let agents: Vec<Value> = sessions
     .iter()
-    .filter_map(|name| agent_row(rex, name))
+    .filter_map(|(id, label)| agent_row(rex, bindings, id, label))
     .collect();
   Ok(json!({"agents": agents}))
 }
 
-fn agent_row(rex: &Rex, session: &str) -> Option<Value> {
+fn agent_row(rex: &Rex, bindings: &Bindings, session: &str, label: &str) -> Option<Value> {
   let pane_id = rex.first_block(session).ok()?;
+  let worker = bindings.worker(&pane_id, label)?;
   let cwd = rex.session_cwd(session).ok()?;
-  let foreground = rex.foreground_name(&pane_id).ok()?;
+  let foreground = rex.foreground_names(&pane_id).ok()?;
   let screen = rex.capture(&pane_id, 40).unwrap_or_default();
-  listed_row(session, &foreground, &screen, &pane_id, &cwd)
-}
-
-/// A launch row. A shell is not an agent. A known host is idle unless blocked.
-fn listed_row(
-  session: &str,
-  foreground: &str,
-  screen: &str,
-  pane_id: &str,
-  cwd: &str,
-) -> Option<Value> {
-  let name = session
-    .strip_prefix("toolu-")
-    .filter(|name| !name.is_empty())?;
-  let kind = parse_host_kind(foreground)?;
-  let derived = toolu_mux::status::derive(foreground, screen);
-  let status = if derived == AgentStatus::Blocked {
-    AgentStatus::Blocked
-  } else {
-    AgentStatus::Idle
-  };
-  Some(json!({
-    "name": name,
-    "agent": kind.name(),
-    "pane_id": pane_id,
-    "cwd": cwd,
-    "agent_status": status.as_str(),
-    "terminal_title_stripped": Value::Null,
-  }))
+  listed_row(
+    &worker,
+    foreground.iter().map(String::as_str),
+    &screen,
+    &pane_id,
+    &cwd,
+  )
 }
 
 fn wait(

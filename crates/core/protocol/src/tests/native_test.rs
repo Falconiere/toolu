@@ -153,7 +153,11 @@ fn cursor_and_hermes_names_belong_to_one_host() {
   assert_eq!(hosts_for_native("beforeShellExecution"), [Host::Cursor]);
   assert_eq!(hosts_for_native("afterFileEdit"), [Host::Cursor]);
   assert_eq!(hosts_for_native("pre_tool_call"), [Host::Hermes]);
-  assert_eq!(hosts_for_native("PostToolUseFailure"), [Host::Claude]);
+  assert_eq!(hosts_for_native("postToolUseFailure"), [Host::Cursor]);
+  assert_eq!(
+    hosts_for_native("PostToolUseFailure"),
+    [Host::Claude, Host::Muse]
+  );
 }
 
 #[test]
@@ -168,7 +172,7 @@ fn muse_shares_pascal_events_but_not_its_extra_events() {
   for event in HostEvent::ALL {
     assert_eq!(native_event(muse, event), native_event(Host::Claude, event));
   }
-  for name in ["Notification", "SubagentStop", "PostToolUseFailure"] {
+  for name in ["Notification", "SubagentStop"] {
     assert_eq!(canonical_event(muse, name), None, "{name}");
   }
   assert_eq!(native_event(Host::Claude, HostEvent::Stop), Some("Stop"));

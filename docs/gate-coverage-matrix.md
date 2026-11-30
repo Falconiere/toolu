@@ -44,17 +44,27 @@ Every live hook and built-in gate in this inventory is `port-native` and runs on
 | `toolu:builtin-module:PreToolUse:push-review` | `crates/core/engine/src/gates/push_review.rs` | toolu | PreToolUse | port-native | required | #262/done | native | no | — |
 | `toolu:builtin-module:PreToolUse:quality-gate` | `crates/core/engine/src/gates/quality_gate.rs` | toolu | PreToolUse | port-native | required | #261/done | native | no | — |
 | `toolu:entrypoint:PreToolUse:agent-tier` | `crates/toolu/src/agent_tier.rs` | toolu | PreToolUse | port-native | required | #262/done | native | no | — |
-| `toolu:hooks.json:PostToolUse:hook_post-tools:apply_patch|Edit|Write|MultiEdit|Bash|Sh` | `plugins/toolu/hooks/hooks.json` | toolu | PostToolUse | port-native | required | #279/done | native | no | — |
-| `toolu:hooks.json:PostToolUseFailure:hook_post-tools-failure:Bash` | `plugins/toolu/hooks/hooks.json` | toolu | PostToolUseFailure | port-native | required | #927/done | native | no | Claude Bash |
+| `toolu:hooks.json:PostToolUse:hook_post-tools` | `plugins/toolu/hooks/hooks.json` | toolu | PostToolUse | port-native | required | #279/done | native | no | — |
+| `toolu:hooks.json:PostToolUseFailure:hook_post-tools-failure` | `plugins/toolu/hooks/hooks.json` | toolu | PostToolUseFailure | port-native | required | #927/done | native | no | Host-provided failure text |
 | `toolu:hooks.json:PreCompact:hook_pre-compact:auto` | `plugins/toolu/hooks/hooks.json` | toolu | PreCompact | port-native | required | #263/done | native | no | — |
 | `toolu:hooks.json:PreToolUse:hook_agent-tier:spawn_agent|Agent|Task` | `plugins/toolu/hooks/hooks.json` | toolu | PreToolUse | port-native | required | #262/done | native | no | — |
-| `toolu:hooks.json:PreToolUse:hook_pre-tools:apply_patch|Edit|Write|MultiEdit|Bash|Sh` | `plugins/toolu/hooks/hooks.json` | toolu | PreToolUse | port-native | required | #258/done | native | no | — |
+| `toolu:hooks.json:PreToolUse:hook_pre-tools` | `plugins/toolu/hooks/hooks.json` | toolu | PreToolUse | port-native | required | #258/done | native | no | — |
 | `toolu:hooks.json:SessionStart:hook_check-binary:^(startup|resume|clear|compact|new|load)` | `plugins/toolu/hooks/hooks.json` | toolu | SessionStart | port-native | required | #443/done | native | no | — |
 | `toolu:hooks.json:SessionStart:hook_session-start:^(startup|resume|clear|compact|new|load)` | `plugins/toolu/hooks/hooks.json` | toolu | SessionStart | port-native | required | #263/done | native | no | — |
 | `toolu:hooks.json:Stop:hook_stop` | `plugins/toolu/hooks/hooks.json` | toolu | Stop | port-native | required | #880/done | native | no | — |
 | `toolu:hooks.json:UserPromptSubmit:hook_user-prompt-submit` | `plugins/toolu/hooks/hooks.json` | toolu | UserPromptSubmit | port-native | required | #263/done | native | no | — |
 | `ts-quality:hooks.json:SessionStart:hook_check-toolu:^(startup|resume|clear|compact|new|load)` | `plugins/ts-quality/hooks/hooks.json` | ts-quality | SessionStart | port-native | required | #426/done | native | no | — |
 | `ts-quality:hooks.json:SessionStart:hook_forget:^(startup|resume|clear|compact|new|load)` | `plugins/ts-quality/hooks/hooks.json` | ts-quality | SessionStart | port-native | required | #426/done | native | no | — |
+
+## Security warning coverage
+
+| Event | Inputs inspected | Host delivery |
+| --- | --- | --- |
+| Before a shell, edit, read or file search | Credential signatures and identifiable paths, including every patch target | Advisory through the native pre-tool hook |
+| After a tool | Credential signatures and suspected instruction overrides in returned text | All tools delivered to the post-tool hook, including fetched pages and PR comments |
+| After a failed Claude tool | Available error or result text | Advisory through the failure hook |
+
+Each hook emits at most one warning per category. Dynamic paths and omitted tool results limit coverage. See [security warnings](config.md#security-warnings).
 
 ## Notes
 

@@ -492,6 +492,19 @@
         }
       }
     },
+    "muse:toolu/post-tools-failure": {
+      "stdin": {
+        "session_id": "hook-bench",
+        "cwd": "${PROJECT}",
+        "hook_event_name": "PostToolUseFailure",
+        "tool_name": "bash",
+        "tool_input": {
+          "command": "cargo test"
+        },
+        "error": "{\"exit_code\":1,\"terminal_status\":\"failed\",\"output\":\"test failed\"}",
+        "is_interrupt": false
+      }
+    },
     "muse:toolu/post-tools": {
       "stdin": {
         "session_id": "hook-bench",

@@ -129,7 +129,11 @@ fn prompting_and_interrupting_a_running_program_returns_to_the_shell() {
   client
     .wait(&block, &[AgentStatus::Working], timeout)
     .unwrap();
-  assert_eq!(client.foreground_name(&block).unwrap(), "cat");
+  let deadline = Instant::now() + timeout;
+  while client.foreground_name(&block).unwrap() != "cat" {
+    assert!(Instant::now() < deadline, "cat did not take the foreground");
+    std::thread::sleep(Duration::from_millis(50));
+  }
   client.prompt(&block, "hello from toolu").unwrap();
   let received = world.repo.join("received.txt");
   let deadline = Instant::now() + timeout;
@@ -142,6 +146,10 @@ fn prompting_and_interrupting_a_running_program_returns_to_the_shell() {
   }
   client.send_keys(&block, &["C-c"]).unwrap();
   client.wait(&block, &[AgentStatus::Done], timeout).unwrap();
+  assert_eq!(
+    client.prompt(&block, "worker gone").unwrap_err().code,
+    "agent_prompt_stalled"
+  );
 }
 
 #[test]
@@ -182,6 +190,14 @@ fn a_worktree_is_created_listed_reopened_and_removed() {
     .unwrap();
   assert!(Path::new(&worktree.path).is_dir());
   assert!(worktree.pane_id.starts_with("block:"));
+  assert!(worktree.workspace_id.starts_with("session:"));
+  client
+    .run(&["session", "rename", &worktree.workspace_id, "task-title"])
+    .unwrap();
+  assert_eq!(
+    client.first_block(&worktree.workspace_id).unwrap(),
+    worktree.pane_id
+  );
   let open = client
     .list_worktrees(&world.repo)
     .unwrap()
@@ -196,11 +212,54 @@ fn a_worktree_is_created_listed_reopened_and_removed() {
   let reopened = client
     .open_worktree(Path::new(&worktree.path), "feature")
     .unwrap();
-  assert_eq!(reopened.workspace_id, worktree.workspace_id);
+  assert_ne!(reopened.workspace_id, worktree.workspace_id);
   assert_eq!(reopened.path, worktree.path);
   client
-    .remove_worktree(&worktree.workspace_id, true)
+    .remove_worktree(&reopened.workspace_id, true)
     .unwrap();
-  let gone = !client.session_exists(&worktree.workspace_id) && !Path::new(&worktree.path).exists();
+  let gone = !client.session_exists(&reopened.workspace_id) && !Path::new(&worktree.path).exists();
   assert!(gone, "worktree session and directory should both be gone");
+}
+
+#[test]
+fn a_multiline_paste_is_submitted_once_when_the_first_enter_is_absorbed() {
+  let world = World::start();
+  let client = &world.client;
+  let block = client.create_session("paste", &world.repo).unwrap();
+  let program = r"import os, tty
+tty.setraw(0)
+os.write(1, (b'x' * 70 + b'\r\n') * 900)
+def draw(text):
+    os.write(1, b'\x1b[2J\x1b[H' + text.replace(b'\n', b'\r\n'))
+draft = b''
+absorbed = False
+draw('› Ready'.encode())
+while True:
+    key = os.read(0, 1)
+    if key == b'\r' and absorbed:
+        with open('received', 'ab') as out:
+            out.write(draft + b'\0')
+        draw('› '.encode() + draft + '\n› Ready'.encode())
+        draft = b''
+    elif key == b'\r':
+        absorbed = True
+        draw('› '.encode() + draft + b'\n')
+    else:
+        draft += key
+        draw('› '.encode() + draft)
+";
+  std::fs::write(world.repo.join("composer.py"), program).unwrap();
+  client
+    .start_agent(&block, &["python3", "composer.py"])
+    .unwrap();
+  let deadline = Instant::now() + Duration::from_secs(6);
+  while !client.capture(&block, 4).unwrap().contains("› Ready") {
+    assert!(Instant::now() < deadline, "composer did not start");
+    std::thread::sleep(Duration::from_millis(50));
+  }
+  client.prompt(&block, "first line\nsecond line").unwrap();
+  assert_eq!(
+    std::fs::read(world.repo.join("received")).unwrap(),
+    b"first line\nsecond line\0"
+  );
 }

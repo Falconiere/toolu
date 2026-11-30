@@ -34,6 +34,7 @@ const KNOWN_KEYS: &[&str] = &[
   "planLedger",
   "gates",
   "permissions",
+  "security",
   "projectSkills",
   "prBabysit",
   "comemory",
@@ -238,7 +239,12 @@ pub fn load(roots: &Roots, cwd: Option<&Path>) -> LoadedConfig {
         warnings.push(format!("{text}; failing closed (every gate blocks)"));
         invalid = invalid.or(Some(text));
       }
-      Layer::Object(map) => layers.push(map),
+      Layer::Object(mut map) => {
+        if Some(path) == files.project.as_ref() {
+          map.remove("security");
+        }
+        layers.push(map);
+      }
     }
   }
   let data = match invalid {

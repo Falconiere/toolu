@@ -2,7 +2,7 @@
   "base": "2386d4f3",
   "cases": {
     "protected-files: asks on .env, a secrets file, with the loud banner": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -47,12 +47,12 @@
       "exitCode": 0
     },
     "protected-files: mode off disables the check": {
-      "stdout": "",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: mode advise warns without stopping": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Protected path .env (matches \\\".env\\\"). This is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push. The write was NOT stopped — gates.protectedFiles.mode is 'advise'.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: visible credential (dotenv).\\n\\nProtected path .env (matches \\\".env\\\"). This is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push. The write was NOT stopped — gates.protectedFiles.mode is 'advise'.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -67,7 +67,7 @@
       "exitCode": 0
     },
     "protected-files: Bash redirect onto .env says WRITE and names it": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -77,27 +77,27 @@
       "exitCode": 0
     },
     "protected-files: Bash python3 -c open(.env, w) asks": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: Bash tee onto .env asks": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: Bash write in an unquoted heredoc substitution asks": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: Bash second open() names .env, not ok.txt": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: Bash write to an unprotected path is allowed": {
-      "stdout": "",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: file access outside the project and approved directories.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -107,7 +107,7 @@
       "exitCode": 0
     },
     "protected-files: the Shell tool is covered like Bash": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -117,7 +117,7 @@
       "exitCode": 0
     },
     "protected-files: a path under secrets/ reads as a secrets file": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit config/secrets/key.txt, a protected path (matches \\\"**/secrets/**\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit config/secrets/key.txt, a protected path (matches \\\"**/secrets/**\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (secret file).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -142,12 +142,12 @@
       "exitCode": 0
     },
     "protected-files: no protected-files.txt means no check": {
-      "stdout": "",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: a dynamic target is matched by its text": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to $HOME/.env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis path is listed in settings/protected-files.txt because edits to it are hard to notice and expensive to get wrong.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to $HOME/.env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis path is listed in settings/protected-files.txt because edits to it are hard to notice and expensive to get wrong.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\\nSecurity warning: file access outside the project and approved directories.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -157,7 +157,7 @@
       "exitCode": 0
     },
     "protected-files: the protected write in a chain is found": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env.local, a protected path (matches \\\".env.*\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env.local, a protected path (matches \\\".env.*\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -307,7 +307,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: echo x | tee -a .env": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -317,7 +317,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: sed -i 's/a/b/' .env.local": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env.local, a protected path (matches \\\".env.*\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env.local, a protected path (matches \\\".env.*\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -327,7 +327,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: perl -i -pe 's/a/b/' .env": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -337,7 +337,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: mv x .env": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -347,7 +347,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: install -m 644 x .env": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -357,7 +357,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: dd if=/dev/zero of=.env": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -367,7 +367,7 @@
       "exitCode": 0
     },
     "protected-files [claude]: python3 -c \"open('.env','w')\"": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -387,22 +387,22 @@
       "exitCode": 0
     },
     "code-edit-rules: empty rules are a no-op": {
-      "stdout": "",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: file access outside the project and approved directories.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "code-edit-rules: a missing file is a no-op": {
-      "stdout": "",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: file access outside the project and approved directories.\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "code-edit-rules: a matching glob surfaces docs": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"File: /abs/src/foo.rs\\nApply these rules: rust.md\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: file access outside the project and approved directories.\\n\\nFile: /abs/src/foo.rs\\nApply these rules: rust.md\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "code-edit-rules: MultiEdit on a .rs file surfaces docs": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"File: /abs/src/foo.rs\\nApply these rules: Rust: zero compiler/clippy warnings\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: file access outside the project and approved directories.\\n\\nFile: /abs/src/foo.rs\\nApply these rules: Rust: zero compiler/clippy warnings\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -449,7 +449,7 @@
   },
   "corpus": {
     "protected-files: .env edit asks [claude]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit $ROOT/project/.env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit $ROOT/project/.env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -469,17 +469,17 @@
       "exitCode": 0
     },
     "protected-files: advise mode advises [claude]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Protected path $ROOT/project/.env.local (matches \\\".env.*\\\"). This is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push. The write was NOT stopped — gates.protectedFiles.mode is 'advise'.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: advise mode advises [codex]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Protected path .env.local (matches \\\".env.*\\\"). This is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push. The write was NOT stopped — gates.protectedFiles.mode is 'advise'.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"additionalContext\": \"Security warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
     "protected-files: shell write to .env asks [claude]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nThis command would WRITE to .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },
@@ -509,7 +509,7 @@
       "exitCode": 0
     },
     "multi-file patch: protected second path [claude]": {
-      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nFile: src/a.ts\\nApply these rules: TS: zero typecheck/lint errors and warnings + no `any`, @ts-ignore, or non-null assertions + keep it simple — no speculative abstractions\"\n  }\n}\n",
+      "stdout": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"ask\",\n    \"permissionDecisionReason\": \"############################################################\\n##  ⚠️  SECURITY GUARDRAIL — OVERRIDE REQUESTED  ⚠️        ##\\n############################################################\\n\\nClaude is trying to edit .env, a protected path (matches \\\".env\\\").\\n\\nWHY THIS IS GUARDED\\nThis is a secrets file. Approving lets an agent read or rewrite live credentials, and anything it writes here can leak into logs, commits, or a diff you push.\\n\\nApproving covers THIS ONE CALL. Nothing is remembered and the next attempt\\nasks again. If you did not just ask for this, the answer is no.\\n\\nFile: src/a.ts\\nApply these rules: TS: zero typecheck/lint errors and warnings + no `any`, @ts-ignore, or non-null assertions + keep it simple — no speculative abstractions\\n\\nSecurity warning: visible credential (dotenv).\"\n  }\n}\n",
       "stderr": "",
       "exitCode": 0
     },

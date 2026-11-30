@@ -233,7 +233,8 @@
           }
         }
       },
-      "expect": "silent",
+      "expect": "advisory",
+      "has": ["visible credential"],
       "fixture": {
         "kind": "tool",
         "event": "PreToolUse",
@@ -441,7 +442,8 @@
         "protected-files.txt": ".env\n.env.*\n**/secrets/**\nhooks/lib/**\nhooks/**/*.sh\n"
       },
       "name": "protected-files: Bash write to an unprotected path is allowed",
-      "expect": "silent",
+      "expect": "advisory",
+      "has": ["outside the project"],
       "fixture": {
         "kind": "tool",
         "event": "PreToolUse",
@@ -610,7 +612,8 @@
       "entry": "pre-tools",
       "settings": {},
       "name": "protected-files: no protected-files.txt means no check",
-      "expect": "silent",
+      "expect": "advisory",
+      "has": ["visible credential"],
       "fixture": {
         "kind": "tool",
         "event": "PreToolUse",
@@ -1609,7 +1612,8 @@
       "settings": {
         "code-edit-rules.json": "{\"rules\":[]}\n"
       },
-      "expect": "silent",
+      "expect": "advisory",
+      "has": ["outside the project"],
       "fixture": {
         "kind": "tool",
         "event": "PreToolUse",
@@ -1625,7 +1629,8 @@
       "host": "claude",
       "entry": "pre-tools",
       "name": "code-edit-rules: a missing file is a no-op",
-      "expect": "silent",
+      "expect": "advisory",
+      "has": ["outside the project"],
       "fixture": {
         "kind": "tool",
         "event": "PreToolUse",

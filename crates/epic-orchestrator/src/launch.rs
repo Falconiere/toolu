@@ -269,8 +269,9 @@ fn launch(
     )));
   }
   let state = Path::new(&graph.state_dir);
-  let mut record =
-    record::load_launch_record(&state.join("issues").join(format!("{}.json", issue.key)))?;
+  let path = crate::snapshot::issue_path(&graph.state_dir, &issue.key);
+  let mut record = record::load_launch_record(&path)?;
+  ctx.herdr.client.launch_record = Some(path);
   record::require_local_state(state).map_err(Failure::refusal)?;
   record::pin(&mut record, &mut ctx.herdr.client, ctx.env)?;
   let route = load_launch_route(&state.join("routes").join(format!("{}.json", issue.key)))?;

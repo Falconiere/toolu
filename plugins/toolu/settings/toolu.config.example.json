@@ -7,7 +7,7 @@
       "mode": "advise"
     },
     "qualityGate": {
-      "mode": "block"
+      "mode": "advise"
     },
     "commitGate": {
       "mode": "advise"

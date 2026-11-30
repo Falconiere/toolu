@@ -71,6 +71,8 @@ impl Push<'_> {
         ASK_LEAD
       };
       format!("{lead}\n\n{reason}")
+    } else if self.mode == GateMode::Advise {
+      format!("Push review allows this push. {reason}")
     } else {
       reason
     };
@@ -114,7 +116,7 @@ impl Push<'_> {
       return Ok(Decision::Allow);
     };
     if current == EMPTY_BLOB_SHA {
-      return self.decide("empty-diff", format!("Refusing to push: diff against {} is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.", self.base), "", "empty-diff");
+      return self.decide("empty-diff", format!("The diff against {} is empty. Either no commits diverged from base, or the branch was force-reset. Verify intent before pushing.", self.base), "", "empty-diff");
     }
     if self.waivers().matches(&current) {
       self.record("allow", "waived", "");
@@ -126,12 +128,15 @@ impl Push<'_> {
   fn review_state(&mut self, file: &Path, current: &str) -> Result<Decision, String> {
     let file_text = file.display().to_string();
     if !std::fs::metadata(file).is_ok_and(|meta| meta.is_file()) {
-      return self.decide(
-        "no-state",
-        no_state_reason(current, &self.base, &file_text, self.ctx.host),
-        "",
-        current,
-      );
+      let reason = if self.mode == GateMode::Advise {
+        format!(
+          "No code review is recorded for the current diff against {}.",
+          self.base
+        )
+      } else {
+        no_state_reason(current, &self.base, &file_text, self.ctx.host)
+      };
+      return self.decide("no-state", reason, "", current);
     }
     let doc = read_json(file).unwrap_or(toolu_runtime::json::ordered::Ordered::Null);
     let changed = changed_names(&self.root, &self.base, self.ctx.env);

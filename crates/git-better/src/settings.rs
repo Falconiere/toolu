@@ -66,7 +66,7 @@ impl Default for Format {
 /// The plugin's settings for one repository.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Settings {
-  /// `gitBetter.mode`: `block` by default.
+  /// `gitBetter.mode`: `advise` by default.
   pub(crate) mode: Mode,
   /// What the format requires.
   pub(crate) format: Format,
@@ -85,7 +85,7 @@ pub(crate) struct Settings {
 impl Default for Settings {
   fn default() -> Self {
     Settings {
-      mode: Mode::Block,
+      mode: Mode::Advise,
       format: Format::default(),
       types: DEFAULT_TYPES
         .iter()
@@ -176,9 +176,17 @@ fn valid_type(kind: &str) -> bool {
   !kind.is_empty() && kind.bytes().all(|byte| byte.is_ascii_lowercase())
 }
 
+fn defaults(config: &LoadedConfig) -> Settings {
+  let mut settings = Settings::default();
+  if config.invalid.is_some() || toolu_runtime::config::gate_mode::gate_preset(config) == "strict" {
+    settings.mode = Mode::Block;
+  }
+  settings
+}
+
 /// The settings in an already loaded config, with the types `prefixes` names.
 pub(crate) fn from_config(config: &LoadedConfig, prefixes: Vec<String>) -> Settings {
-  let mut settings = Settings::default();
+  let mut settings = defaults(config);
   let prefixes: Vec<String> = prefixes
     .into_iter()
     .filter(|kind| valid_type(kind))
@@ -187,7 +195,7 @@ pub(crate) fn from_config(config: &LoadedConfig, prefixes: Vec<String>) -> Setti
     settings.types = prefixes;
   }
   if let Some(reason) = &config.invalid {
-    let note = format!("invalid config ({reason}); {SECTION} uses its defaults");
+    let note = format!("invalid config ({reason}); {SECTION} enforces block");
     settings.notes.push(note);
     return settings;
   }

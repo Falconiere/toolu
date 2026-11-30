@@ -18,7 +18,11 @@ fn a_qwen_extension_preserves_matchers_and_passes_its_installed_root_as_data() {
     serde_json::from_slice(&std::fs::read(root.join("qwen-extension.json")).unwrap()).unwrap();
   assert_eq!(manifest["version"], version_of(&source).unwrap());
   let pre_tool = &manifest["hooks"]["PreToolUse"][0];
-  assert!(pre_tool["matcher"].as_str().unwrap().contains("Bash"));
+  assert!(pre_tool.get("matcher").is_none());
+  assert_eq!(
+    manifest["hooks"]["PreToolUse"][1]["matcher"],
+    "spawn_agent|Agent|Task"
+  );
   let hook = &pre_tool["hooks"][0];
   assert_eq!(hook["env"]["TOOLU_HOST_OVERRIDE"], "qwen");
   assert_eq!(hook["env"]["TOOLU_PLUGIN_ROOT"], root.to_str().unwrap());

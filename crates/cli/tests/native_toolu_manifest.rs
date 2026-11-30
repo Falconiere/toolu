@@ -30,24 +30,12 @@ fn expected() -> [(&'static str, Entries); 7] {
     (
       "PreToolUse",
       vec![
-        (
-          "pre-tools",
-          Some("apply_patch|Edit|Write|MultiEdit|Bash|Shell|Grep"),
-        ),
+        ("pre-tools", None),
         ("agent-tier", Some("spawn_agent|Agent|Task")),
       ],
     ),
-    (
-      "PostToolUse",
-      vec![(
-        "post-tools",
-        Some("apply_patch|Edit|Write|MultiEdit|Bash|Shell"),
-      )],
-    ),
-    (
-      "PostToolUseFailure",
-      vec![("post-tools-failure", Some("Bash"))],
-    ),
+    ("PostToolUse", vec![("post-tools", None)]),
+    ("PostToolUseFailure", vec![("post-tools-failure", None)]),
     ("Stop", vec![("stop", None)]),
   ]
 }

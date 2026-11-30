@@ -112,7 +112,7 @@ pub fn tool_hook(
   run(phase, payload, plugin_root, Selection::All)
 }
 
-/// Record Claude's failing shell quality command without running post-success rules.
+/// Inspect failed tool results and record available quality status.
 pub fn tool_hook_failure(payload: std::io::Result<String>, plugin_root: Option<&Path>) -> Outcome {
   run(Phase::Post, payload, plugin_root, Selection::Failure)
 }
@@ -154,9 +154,6 @@ fn run(
 ) -> Outcome {
   let env = Env::process();
   let host = detect(&env, None).host;
-  if matches!(selection, Selection::Failure) && host != Host::Claude {
-    return Outcome::notice(None);
-  }
   let lib = lib_dir(plugin_root, &Roots::new(env.clone(), Some(host)));
   let split_by_caller = matches!(selection, Selection::Plugin(_));
   let cwd = split_by_caller

@@ -152,7 +152,7 @@ fn review_failure(review: &Review<'_>) -> Option<ReviewFailure> {
     return Some(fail(
       "findings",
       format!(
-        "Code review has open findings ({findings}).\nState file: {file}\nAddress every finding (any finding blocks). Re-commit. Re-run reviewers. Rewrite state file with findings_count=0."
+        "Code review has open findings ({findings}).\nState file: {file}\nAddress every finding. Re-commit. Re-run reviewers. Rewrite state file with findings_count=0."
       ),
       &round,
     ));

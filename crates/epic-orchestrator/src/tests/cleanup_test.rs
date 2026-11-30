@@ -10,7 +10,7 @@ fn add(paths: &Paths, key: &str, complete: bool, closed: bool) -> std::path::Pat
   graph.complete = complete;
   graph.epic.state = if closed { "closed" } else { "open" }.to_owned();
   crate::graph::write_graph(&dir.join("graph.json"), &graph).unwrap();
-  crate::control::register(paths, dir.to_str().unwrap()).unwrap();
+  crate::control::register(paths, dir.to_str().unwrap(), toolu_mux::Backend::Rex).unwrap();
   dir
 }
 
@@ -25,7 +25,12 @@ fn completed_closed_missing_and_unfinished_entries_are_selected_conservatively()
   let complete = add(&paths, "complete", true, false);
   add(&paths, "closed", false, true);
   add(&paths, "unfinished", false, false);
-  crate::control::register(&paths, paths.root.join("missing").to_str().unwrap()).unwrap();
+  crate::control::register(
+    &paths,
+    paths.root.join("missing").to_str().unwrap(),
+    toolu_mux::Backend::Rex,
+  )
+  .unwrap();
   let before = std::fs::read(paths.registry()).unwrap();
   let preview = apply(&paths, None, true).unwrap();
   assert_eq!(removed(&preview), 3);
@@ -86,7 +91,12 @@ fn pending_and_failed_closure_survive_even_when_the_directory_is_missing() {
     ("failed", "close-done", "failed"),
     ("uncertain", "close-done", "uncertain"),
   ] {
-    crate::control::register(&paths, paths.root.join(key).to_str().unwrap()).unwrap();
+    crate::control::register(
+      &paths,
+      paths.root.join(key).to_str().unwrap(),
+      toolu_mux::Backend::Rex,
+    )
+    .unwrap();
     crate::journal::append(
       &paths.journal_dir(),
       &paths.journal_lock(),
@@ -151,7 +161,7 @@ fn a_missing_directory_with_a_resource_owner_or_spooled_request_is_retained() {
   let tmp = tempfile::tempdir().unwrap();
   let paths = Paths::at(tmp.path());
   let dir = paths.root.join("missing").display().to_string();
-  crate::control::register(&paths, &dir).unwrap();
+  crate::control::register(&paths, &dir, toolu_mux::Backend::Rex).unwrap();
   let request = LeaseRequest {
     kind: LeaseKind::Agent,
     key: "a".into(),

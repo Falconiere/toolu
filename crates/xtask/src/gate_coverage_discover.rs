@@ -7,10 +7,8 @@ use serde_json::Value;
 use crate::gate_coverage::Row;
 use crate::gate_coverage_names::{builtin_gates, commands_of, dir_names, hook_module, make_id};
 
-const PRE_PARENT: &str =
-  "toolu:hooks.json:PreToolUse:hook_pre-tools:apply_patch|Edit|Write|MultiEdit|Bash|Shell|Grep";
-const POST_PARENT: &str =
-  "toolu:hooks.json:PostToolUse:hook_post-tools:apply_patch|Edit|Write|MultiEdit|Bash|Sh";
+const PRE_PARENT: &str = "toolu:hooks.json:PreToolUse:hook_pre-tools";
+const POST_PARENT: &str = "toolu:hooks.json:PostToolUse:hook_post-tools";
 const AGENT_PARENT: &str = "toolu:hooks.json:PreToolUse:hook_agent-tier:spawn_agent|Agent|Task";
 
 /// The native entry point that decides an agent's model tier.
