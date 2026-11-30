@@ -147,6 +147,7 @@ fn observe(screen: &str, prefix: &str, idle: &str, text: &str) -> Draft {
   if content == first
     || (!content.is_empty() && first.starts_with(content))
     || content == format!("[Pasted Content {} chars]", text.chars().count())
+    || content == format!("[Pasted: {} lines]", text.lines().count())
     || content.starts_with("[Pasted text #")
   {
     // A retry must still see this draft and its footer. A history echo alone cannot authorize Enter.

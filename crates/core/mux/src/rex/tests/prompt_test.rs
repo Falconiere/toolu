@@ -47,6 +47,10 @@ fn the_last_composer_distinguishes_a_draft_from_its_echo_in_history() {
   ] {
     assert_eq!(super::composer(screen).unwrap().0, prefix);
   }
+  assert!(matches!(
+    observe("  │ ❯ [Pasted: 2 lines]   │", "  │ ❯", "", "hello\nworld\n"),
+    Draft::Pending(_)
+  ));
   for (screen, expected) in [
     (
       "› text\n  continuation",
