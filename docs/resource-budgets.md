@@ -1,6 +1,6 @@
 # Resource budgets
 
-The Rust rebuild (epic #402) exists to cut what every hook spawn costs. This page holds every resource budget other issues point at, where each number came from, and how it is measured. Hook budgets are machine data in `benchmarks/hook-budgets.json`, and CI gates them; so is the `toolu --version` startup budget, in `benchmarks/startup-budgets.json`. The other rows are the numbers their owning issues measure their real implementation against.
+The Rust rebuild (epic #402) exists to cut what every hook spawn costs. This page holds every resource budget other issues point at, where each number came from, and how it is measured. Local hook budget checks read `benchmarks/hook-budgets.json`. The Linux release CI job enforces the `toolu --version` startup budget in `benchmarks/startup-budgets.json`. The other rows are the numbers their owning issues measure their real implementation against.
 
 ## Budgets
 
@@ -20,8 +20,6 @@ The Rust rebuild (epic #402) exists to cut what every hook spawn costs. This pag
 | Idle engine | ≤ 10 MB high-water RSS (`VmHWM`), ≤ 20 voluntary context switches in a 35 s idle window (no timer under 30 s) | the #451 budget, enforced by the test | `cargo test -p toolu-epic-orchestrator --test idle_budget` on a release binary (Linux) | #451 |
 | Status server under 50 clients | ≤ 7 ms latency (p90), ≤ 13 MiB max RSS | prototype: 4.4 ms, 9.7 MiB | 50 concurrent keep-alive clients × 40 loopback requests; client-side latency, server `VmHWM` | #449 |
 | Gate duration | ≤ 60 s | 40 s (slowest of three CI runs) | the `cargo xtask gate` step of the Linux `rust` job (`ubuntu-24.04`), warm cache | #455 |
-
-Linux CI is the gating platform. macOS is never gated: the hook bench measures and reports there, and the startup check runs on Linux only.
 
 The release profile uses `opt-level = "s"`. The Linux `rust` job still enforces the unchanged statusline limits on the shipped static MUSL binary with `cargo xtask bench-statusline --assert`.
 

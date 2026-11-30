@@ -1,10 +1,13 @@
 """install.sh signature checks against real release signatures, served from disk."""
 
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 import platform
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -59,6 +62,43 @@ class InstallKeysTest(unittest.TestCase):
         result = install("v8.4.2")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("is not signed by the toolu release key", result.stderr)
+
+
+class ExpiredAssetHandler(SimpleHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.path == "/SHA256SUMS":
+            self.send_error(618, "jwt: expired")
+            return
+        super().do_GET()
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+class InstallDownloadTest(unittest.TestCase):
+    def test_expired_release_redirect_is_retried_with_a_fresh_url(self) -> None:
+        release = FIXTURES / "v8.4.0"
+        handler = partial(ExpiredAssetHandler, directory=release)
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                with tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory) / "SHA256SUMS"
+                    url = f"http://127.0.0.1:{server.server_port}/SHA256SUMS"
+                    result = subprocess.run(
+                        ["bash", "-c", 'source "$1"; fetch "$2" "$3"',
+                         "install-download-test", str(ROOT / "install.sh"), url, str(output)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                        timeout=15,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(output.read_bytes(), (release / "SHA256SUMS").read_bytes())
+            finally:
+                server.shutdown()
+                thread.join()
 
 
 if __name__ == "__main__":
