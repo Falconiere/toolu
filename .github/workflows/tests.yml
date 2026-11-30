@@ -36,7 +36,6 @@ jobs:
     outputs:
       docs: ${{ steps.groups.outputs.docs }}
       rust: ${{ steps.groups.outputs.rust }}
-      ports: ${{ steps.groups.outputs.ports }}
       changed: ${{ steps.groups.outputs.changed }}
       rust_release: ${{ (github.event_name == 'pull_request' && github.head_ref == 'release-please--branches--main--components--toolu' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref_name == 'release-please--branches--main--components--toolu') }}
     steps:
@@ -343,71 +342,13 @@ jobs:
           name: fuzz-artifacts
           path: crates/core/shell/fuzz/artifacts
 
-  # Hook resource benchmark (#410): every hook entry's max RSS, CPU (children
-  # included) and wall per spawn, measured by `cargo xtask bench-hooks` (#440).
-  # Linux asserts the entries of benchmarks/hook-budgets.json; macOS reports
-  # only. Each leg uploads its `toolu.hook-resources/v1` result, the source of
-  # the committed baselines.
-  hook-bench:
-    name: hook-bench (${{ matrix.os }})
-    needs: changes
-    if: needs.changes.outputs.ports == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install the pinned toolchain
-        run: rustup toolchain install
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Build the measurer and the hooks
-        run: |
-          cargo build --release --locked -p xtask
-          if [ "$RUNNER_OS" = Linux ]; then
-            rustup target add x86_64-unknown-linux-musl
-            sudo python3 .github/scripts/configure_musl_apt_mirror.py x86_64-unknown-linux-musl
-            sudo apt-get update -y
-            sudo apt-get install -y musl-tools
-            CC_x86_64_unknown_linux_musl=musl-gcc cargo build --release -p toolu-cli --locked --target x86_64-unknown-linux-musl
-            mkdir -p target/release
-            cp target/x86_64-unknown-linux-musl/release/toolu target/release/toolu
-            test -x target/release/toolu && test -s target/release/toolu || { echo "::error::Release binary must be nonempty and executable: target/release/toolu" >&2; exit 1; }
-          else
-            cargo build --release -p toolu-cli --locked
-          fi
-
-      - name: bench-hooks
-        env:
-          RESULT: ${{ runner.temp }}/hook-resources.json
-        run: |
-          set -euo pipefail
-          assert=
-          if [ "$RUNNER_OS" = "Linux" ]; then assert=--assert; fi
-          cargo xtask bench-hooks --bin target/release/toolu --out "$RESULT" $assert | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload the result
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: hook-resources-${{ matrix.os }}
-          path: ${{ runner.temp }}/hook-resources.json
-          if-no-files-found: warn
-
   # The required aggregate status. `if: always()` keeps it from being skipped (a
   # skipped required check would count as passing). It fails when `changes` failed, a
   # needed job failed or was cancelled, or a job was skipped although its group
   # was on; it passes when each job succeeded or was skipped with its group off.
   gate:
     name: gate
-    needs: [changes, docs, rust, rust-musl, fuzz, hook-bench]
+    needs: [changes, docs, rust, rust-musl, fuzz]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

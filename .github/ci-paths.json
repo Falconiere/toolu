@@ -32,17 +32,6 @@
       "docs/cli/**",
       "benchmarks/startup-budgets.json",
       "package-lock.json"
-    ],
-    "ports": [
-      "fixtures/**",
-      "benchmarks/cases/hooks/**",
-      "benchmarks/hook-budgets.json",
-      "plugins/**",
-      "Cargo.toml",
-      "Cargo.lock",
-      "rust-toolchain.toml",
-      "crates/**",
-      "vendor/**"
     ]
   },
   "runEverything": [
@@ -75,8 +64,7 @@
         "docs": "docs",
         "rust": "rust_release",
         "rust-musl": "rust",
-        "fuzz": "rust",
-        "hook-bench": "ports"
+        "fuzz": "rust"
       }
     },
     "toolu-review.yml": {

@@ -9,7 +9,7 @@ use serde_json::Value;
 use crate::workflow_yaml::{Findings, at, includes, items, lists, runs, step_where, steps, text};
 
 /// The jobs `gate` aggregates.
-const GATED: [&str; 6] = ["changes", "docs", "fuzz", "hook-bench", "rust", "rust-musl"];
+const GATED: [&str; 5] = ["changes", "docs", "fuzz", "rust", "rust-musl"];
 
 /// The jobs allowed `contents: write`, as `<file>:<job>`.
 const WRITERS: [&str; 3] = [

@@ -14,7 +14,6 @@ fn outputs(docs: bool, rust: bool) -> Value {
   json!({
     "docs": if docs { "true" } else { "false" },
     "rust": if rust { "true" } else { "false" },
-    "ports": "false",
     "changed": "true",
     "rust_release": "false"
   })
@@ -26,8 +25,7 @@ fn suite(changes_outputs: &Value, rust: &str, docs: &str) -> String {
     "docs": { "result": docs },
     "rust": { "result": rust },
     "rust-musl": { "result": "skipped" },
-    "fuzz": { "result": "skipped" },
-    "hook-bench": { "result": "skipped" }
+    "fuzz": { "result": "skipped" }
   })
   .to_string()
 }
@@ -69,8 +67,7 @@ fn the_rust_job_may_skip_off_the_release_branch() {
     "docs": { "result": "skipped" },
     "rust": { "result": "skipped" },
     "rust-musl": { "result": "success" },
-    "fuzz": { "result": "success" },
-    "hook-bench": { "result": "skipped" }
+    "fuzz": { "result": "success" }
   })
   .to_string();
   let report = evaluate(&repo(), "tests.yml", Some(&raw)).unwrap();

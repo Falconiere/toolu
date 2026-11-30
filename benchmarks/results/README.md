@@ -66,15 +66,15 @@ the contract.
 ## Hook resource results
 
 `hook-resources-<impl>-<platform>-<arch>-<ci|local>-<date>.json` files come from
-`cargo xtask bench-hooks --out` (#410). The committed `bun` baselines are the
-`hook-bench` CI job's artifacts from `ubuntu-latest` and `macos-latest`, taken
-before the Bun bundles were removed (#440). Schema
+`cargo xtask bench-hooks --out` (#410). The committed `bun` baselines are
+artifacts from the former `hook-bench` CI job on `ubuntu-latest` and
+`macos-latest`, taken before the Bun bundles were removed (#440). Schema
 `toolu.hook-resources/v1`:
 
 Each committed file records the hooks present on its measurement date. The
 current hook set is checked against `benchmarks/cases/hooks/payloads.json`, and
-the CI job measures that current set on both platforms. New hooks are not added
-to an older result without a real CI measurement.
+`cargo xtask bench-hooks` measures the current set locally. Older files
+retain the hook set from their measurement dates.
 
 ```
 schema, provenance{date,commit,platform,arch,cpu,bun,runner,runs,warmup,elapsedMs,
