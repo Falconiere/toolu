@@ -10,7 +10,7 @@ fabricated counterfactual.
 - **Deterministic (CI, hermetic):** `retrieval`. No model in the loop — compares
   full-file read bytes vs ast-grep targeted-match bytes, as tokens. Runs in CI
   with no API key; its result is committed under `results/`.
-- **Hook resources (CI, `hook-bench` job):** `cargo xtask bench-hooks` measures max
+- **Hook resources (local):** `cargo xtask bench-hooks` measures max
   RSS, CPU and wall per spawn of every hook entry and, with `--assert`, gates
   them against `hook-budgets.json` (#410). Fixed payloads live in `cases/hooks/`,
   the former Bun baselines and the Rust prototype measurement in `results/`. Budgets and
