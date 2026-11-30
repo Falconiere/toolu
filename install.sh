@@ -227,7 +227,15 @@ asset_url() {
 }
 
 fetch() {
-  curl -fsSL --retry 2 -o "$2" "$1" || die 1 "download failed: $1"
+  local status
+  if status="$(curl -fsSL --retry 2 -w '%{http_code}' -o "$2" "$1")"; then
+    return
+  fi
+  # A stale signed GitHub asset redirect can return 618. Request a fresh redirect.
+  if [ "$status" = 618 ]; then
+    curl -fsSL --retry 2 -o "$2" "$1?toolu_retry=$(date +%s)-$$" && return
+  fi
+  die 1 "download failed: $1"
 }
 
 # Print one line per release field of a GitHub releases page: `T <tag>`,
