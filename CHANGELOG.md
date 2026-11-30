@@ -6,6 +6,18 @@
 
 * **epic-orchestrator:** read Jira epics through built-in REST and give workers an issue command. Jira credentials now come only from environment variables; jira-cli config and keyring fallbacks were dropped.
 
+## [10.6.0](https://github.com/Falconiere/toolu/compare/v10.5.0...v10.6.0) (2026-11-30)
+
+
+### Features
+
+* make Git checks advisory and preserve worker identity ([#937](https://github.com/Falconiere/toolu/issues/937)) ([ab30ab2](https://github.com/Falconiere/toolu/commit/ab30ab2a7ae468c97af949b1b29a803954e53081)), closes [#932](https://github.com/Falconiere/toolu/issues/932) [#933](https://github.com/Falconiere/toolu/issues/933) [#934](https://github.com/Falconiere/toolu/issues/934) [#935](https://github.com/Falconiere/toolu/issues/935) [#938](https://github.com/Falconiere/toolu/issues/938)
+
+
+### Bug Fixes
+
+* **installer:** refresh expired release asset downloads ([#941](https://github.com/Falconiere/toolu/issues/941)) ([7cdd79e](https://github.com/Falconiere/toolu/commit/7cdd79e5363bec9dc22b95e9e85ecf40ef1396f6))
+
 ## [10.5.0](https://github.com/Falconiere/toolu/compare/v10.4.0...v10.5.0) (2026-11-29)
 
 
