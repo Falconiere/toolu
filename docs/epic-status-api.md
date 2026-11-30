@@ -19,7 +19,7 @@ Read routes accept GET and HEAD; actions accept POST. HEAD has no body. Every JS
 | `/api/v1/agents` | Worker sessions | items (state, key, epic, worktree, session_id) |
 | `/api/v1/agents/live` | What each worker's agent is doing now | available, reason, sampled_at, items (key, epic, host, agent_status, title, sampled_at) |
 | `/api/v1/hosts` | Host capacity | items (host, cap, running, cooldown_until, reason, paused, paused_by, paused_at) |
-| `/api/v1/machine` | Shared resources | load, available_memory_bytes, steal, pressure, policy, agent_leases, job_leases |
+| `/api/v1/machine` | Shared resources | load, available_memory_bytes, steal, pressure (enabled, held, reason; load_threshold and running_jobs when enabled and sampled), policy, agent_leases, job_leases |
 | `/api/v1/jobs` | Expensive jobs | running, waiting |
 | `/api/v1/queue` | Ready work by repository | repositories (repo, items) |
 | `/api/v1/attention` | Live attention | items (kind, key, epic, note, seq, state, age_ms) |
