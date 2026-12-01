@@ -1,7 +1,8 @@
 //! Branch names a git command creates, renames or copies to:
 //! `checkout -b/-B/--orphan`, `switch -c/-C/--create/--force-create/--orphan`,
 //! `branch <new>`, `branch -m/-M/-c/-C [<old>] <new>` and
-//! `worktree add -b/-B`. Checkouts of an existing or remote branch name none.
+//! `worktree add -b/-B`, and Worktrunk's `wt switch -c/--create`. Checkouts of
+//! an existing or remote branch name none.
 
 use super::GitInvocation;
 use crate::analysis::Word;
@@ -22,6 +23,8 @@ pub enum BranchVerb {
   Copy,
   /// `git worktree add -b/-B`.
   Worktree,
+  /// Worktrunk's `wt switch -c/--create <new>`.
+  Worktrunk,
 }
 
 /// One branch name a command introduces.
@@ -73,6 +76,38 @@ const WORKTREE_ADD_OPTIONS: OptionSpec = OptionSpec {
   stop_at_operand: false,
   plus: false,
 };
+
+/// `wt switch` options that take a value; `-c/--create` is a flag.
+const WT_SWITCH_OPTIONS: OptionSpec = OptionSpec {
+  value_short: "bx",
+  rest_short: "",
+  value_long: "base path execute format",
+  numeric: false,
+  stop_at_operand: false,
+  plus: false,
+};
+
+/// The branch `wt switch -c/--create <new>` creates; other `wt` commands
+/// name none.
+pub fn wt_new_branches(wt: &GitInvocation<'_>) -> Vec<NewBranch> {
+  if wt.subcommand != Some("switch") {
+    return Vec::new();
+  }
+  let parsed = parse_args(wt.args, 0, &WT_SWITCH_OPTIONS);
+  if !parsed.has("c create") {
+    return Vec::new();
+  }
+  parsed
+    .operand_at
+    .first()
+    .and_then(|at| wt.args.get(*at))
+    .map(|name| NewBranch {
+      verb: BranchVerb::Worktrunk,
+      name: name.clone(),
+    })
+    .into_iter()
+    .collect()
+}
 
 /// The values of `names`; a missing value (a malformed line) names nothing.
 fn named(parsed: &ParsedArgs<'_>, names: &str, verb: BranchVerb) -> Vec<NewBranch> {

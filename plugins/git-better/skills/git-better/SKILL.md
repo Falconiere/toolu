@@ -59,12 +59,33 @@ toolu git-better check -m "fix(cli): handle a missing flag" -m "Intent: the comm
 `fix/ENG-12-retry-timeouts`, `docs/readme`. Use one `/`, an optional issue
 number or tracker key, then a short lowercase kebab-case description. The rule
 checks new names from `checkout -b/-B`, `switch -c/-C`, `branch <new>`,
-`branch -m/-c` and `worktree add -b/-B`. Existing branches, the base branch and
+`branch -m/-c`, `worktree add -b/-B` and Worktrunk's `wt switch -c/--create`. Existing branches, the base branch and
 `release-please--*` are exempt.
 
 ```bash
 toolu git-better check --branch feat/740-git-better
 ```
+
+## Worktrees for parallel tasks
+
+When you work on several tasks at once, give each its own semantic branch and
+worktree so the tasks never share a working tree. Use Worktrunk first when it
+is installed (`command -v wt`); it places the worktree as its config says:
+
+```bash
+wt switch --create feat/740-parallel-task --no-cd   # prints the worktree path
+```
+
+Without Worktrunk, use git and keep every worktree in `<repo>.worktrees/`
+beside the main checkout:
+
+```bash
+git worktree add ../toolu.worktrees/740-parallel-task -b feat/740-parallel-task
+```
+
+Run the second form from the main checkout, and replace `toolu` with the
+repository's directory name. The epic engine's tmux and Rex backends create
+worker worktrees the same way.
 
 ## Reading a branch
 

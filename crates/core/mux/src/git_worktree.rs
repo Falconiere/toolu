@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use toolu_runtime::env::Env;
-use toolu_runtime::process::{Spec, run as run_process};
+use toolu_runtime::process::{RunError, Spec, run as run_process};
 
 /// How long one git command may run. Both pane managers use the same bound.
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -30,10 +30,12 @@ pub(crate) fn run_git(env: &Env, cwd: &Path, args: &[&str]) -> Result<String, St
   Ok(output.stdout.trim().to_owned())
 }
 
-/// Add a worktree for `branch` beside `cwd` and return its canonical path.
+/// Add a worktree for `branch` and return its canonical path. Worktrunk
+/// (`wt`) creates it where its config says when it is installed; otherwise
+/// `git worktree add` puts it at `<repo>/../<repo>.worktrees/<label>`.
 ///
 /// # Errors
-/// git or the path lookup fails.
+/// wt, git or the path lookup fails.
 pub(crate) fn add(
   env: &Env,
   cwd: &Path,
@@ -41,14 +43,64 @@ pub(crate) fn add(
   base: &str,
   label: &str,
 ) -> Result<PathBuf, String> {
-  let raw = cwd.join("..").join(label);
+  let raw = match wt_add(env, cwd, branch, base) {
+    Some(made) => made?,
+    None => git_add(env, cwd, branch, base, label)?,
+  };
+  std::fs::canonicalize(&raw).map_err(|err| err.to_string())
+}
+
+/// `wt switch --create`'s worktree path; `None` when `wt` is not installed.
+fn wt_add(env: &Env, cwd: &Path, branch: &str, base: &str) -> Option<Result<PathBuf, String>> {
+  let cwd_text = cwd.to_string_lossy();
+  let mut spec = Spec::new([
+    "wt", "-C", &cwd_text, "--yes", "switch", "--create", branch, "--base", base, "--no-cd",
+    "--format", "json",
+  ]);
+  spec.env = Some(env.clone());
+  spec.timeout = TIMEOUT;
+  let output = match run_process(&spec) {
+    Err(RunError::Spawn(_)) => return None,
+    Err(err) => return Some(Err(format!("{err:?}"))),
+    Ok(output) => output,
+  };
+  // wt prints its result even when a later step fails; the worktree then exists.
+  let path = serde_json::from_str::<serde_json::Value>(&output.stdout)
+    .ok()
+    .and_then(|reply| reply.get("path")?.as_str().map(PathBuf::from));
+  Some(path.ok_or_else(|| output.stderr.trim().to_owned()))
+}
+
+/// `git worktree add <main checkout>/../<repo>.worktrees/<label>`.
+fn git_add(
+  env: &Env,
+  cwd: &Path,
+  branch: &str,
+  base: &str,
+  label: &str,
+) -> Result<PathBuf, String> {
+  let common = run_git(
+    env,
+    cwd,
+    &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+  )?;
+  // The common dir is `<main checkout>/.git`, also from a linked worktree.
+  let main = Path::new(&common)
+    .parent()
+    .ok_or_else(|| format!("no checkout above {common}"))?;
+  let repo = main
+    .file_name()
+    .ok_or_else(|| format!("no repository name in {}", main.display()))?;
+  let mut dir = repo.to_os_string();
+  dir.push(".worktrees");
+  let raw = main.join("..").join(dir).join(label);
   let raw_text = raw.to_string_lossy().into_owned();
   run_git(
     env,
     cwd,
     &["worktree", "add", &raw_text, "-b", branch, base],
   )?;
-  std::fs::canonicalize(&raw).map_err(|err| err.to_string())
+  Ok(raw)
 }
 
 /// Remove the worktree at `path`.
@@ -90,3 +142,7 @@ pub(crate) fn session_label(label: &str) -> String {
     .collect();
   format!("toolu-{safe}")
 }
+
+#[cfg(test)]
+#[path = "tests/git_worktree_test.rs"]
+mod tests;

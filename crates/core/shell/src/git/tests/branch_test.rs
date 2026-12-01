@@ -150,3 +150,28 @@ fn several_names_in_one_command_are_each_reported() {
     ]
   );
 }
+
+#[test]
+fn worktrunk_switch_names_only_a_created_branch() {
+  let wt = |source: &str| -> Vec<NewBranch> {
+    analyze(source)
+      .commands
+      .iter()
+      .filter_map(crate::git::wt_invocation)
+      .flat_map(|wt| super::wt_new_branches(&wt))
+      .collect()
+  };
+  let worktrunk = |name| one(BranchVerb::Worktrunk, name);
+  assert_eq!(wt("wt switch --create feat/x"), worktrunk("feat/x"));
+  assert_eq!(
+    wt("wt switch -c fix/y --base main --no-cd"),
+    worktrunk("fix/y")
+  );
+  assert_eq!(
+    wt("wt -C ../repo switch -b main -c feat/z -x claude -- 'go'"),
+    worktrunk("feat/z")
+  );
+  assert_eq!(wt("wt switch feat/x"), []);
+  assert_eq!(wt("wt list"), []);
+  assert_eq!(wt("git switch -c feat/x"), []);
+}

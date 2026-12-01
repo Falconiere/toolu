@@ -72,6 +72,7 @@ fn a_semantic_commit_or_branch_is_allowed() {
     "git checkout -b feat/2-add-x",
     "git switch -c fix/ENG-3-retry",
     "git worktree add -b docs/readme ../wt",
+    "wt switch --create feat/4-parallel-task --no-cd",
     "git commit -m 'fix(x): y' --trailer 'Intent=z'",
     "git status && git log --oneline",
     "git checkout main && git branch",
@@ -118,6 +119,8 @@ fn a_new_branch_that_is_not_semantic_is_denied_but_existing_ones_are_not() {
   );
   let worktree = denial(&decide(&repo, "git worktree add -b Bad ../wt"));
   assert!(worktree.contains("Branch `Bad`:"), "{worktree}");
+  let worktrunk = denial(&decide(&repo, "wt switch -c Bad_Task"));
+  assert!(worktrunk.contains("Branch `Bad_Task`:"), "{worktrunk}");
   git(&repo.root, &["branch", "legacy"]);
   for command in [
     "git checkout -B legacy",

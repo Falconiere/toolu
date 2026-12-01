@@ -33,7 +33,7 @@ Keep `name`, `version`, and `description` identical in `.claude-plugin/plugin.js
 ## What it provides
 
 - **`git-better:git-better`** is the skill. It covers the commit and branch format, how to pass a message the rule can read, and how to fix a blocked commit.
-- **The `semantic-git` rule** reads each `git commit`, `checkout -b`, `switch -c`, `branch` and `worktree add -b` from the parsed command line.
+- **The `semantic-git` rule** reads each `git commit`, `checkout -b`, `switch -c`, `branch` and `worktree add -b`, and Worktrunk's `wt switch --create`, from the parsed command line.
   - **Commit subject:** `type(scope): description`, at most 72 characters.
   - **Trailers:** `Intent:` is required. `Risk: low|medium|high` and `Refs:` are optional. A breaking change needs both `!` and `BREAKING-CHANGE:`.
   - **Branch name:** `<type>/[<ref>-]<slug>`.
