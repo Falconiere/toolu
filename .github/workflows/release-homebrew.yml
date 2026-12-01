@@ -61,7 +61,10 @@ jobs:
         run: |
           set -euo pipefail
           work=$(mktemp -d)
-          curl -fsSL -o "$work/minisign.tar.gz" https://github.com/jedisct1/minisign/releases/download/0.11/minisign-0.11-linux.tar.gz
+          url=https://github.com/jedisct1/minisign/releases/download/0.11/minisign-0.11-linux.tar.gz
+          # A stale signed GitHub asset redirect can return 618; a new query string gets a fresh one.
+          curl -fsSL --retry 3 -o "$work/minisign.tar.gz" "$url" ||
+            curl -fsSL --retry 3 -o "$work/minisign.tar.gz" "$url?toolu_retry=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           echo "$MINISIGN_SHA256  $work/minisign.tar.gz" | sha256sum -c -
           tar -xzf "$work/minisign.tar.gz" -C "$work" minisign-linux/x86_64/minisign
           public_key=$(sed -n 's/^TOOLU_PUBLIC_KEY="\(.*\)"$/\1/p' install.sh)
