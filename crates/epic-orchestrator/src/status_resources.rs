@@ -64,9 +64,14 @@ impl Snapshot {
       "load": sample.map(|sample| sample.load),
       "available_memory_bytes": sample.map(|sample| sample.available_bytes),
       "steal": sample.and_then(|sample| sample.steal),
-      "pressure": pressure.as_ref().map(|pressure| json!({
-        "held": pressure.held, "reason": pressure.reason,
-      })),
+      "pressure": if self.policy.pressure {
+        pressure.as_ref().map(|pressure| json!({
+          "enabled": true, "held": pressure.held, "reason": pressure.reason,
+          "load_threshold": pressure.sample.load_threshold(), "running_jobs": job_leases.len(),
+        }))
+      } else {
+        Some(json!({"enabled": false, "held": false, "reason": null}))
+      },
       "policy": {"max_agents": self.policy.max_agents, "max_jobs": self.policy.max_jobs,
         "pressure": self.policy.pressure},
       "agent_leases": agent_leases,

@@ -29,7 +29,7 @@ const OK_TAIL: usize = 40;
 const TAIL_BYTES: usize = 64 * 1024;
 
 /// Run one managed expensive job from its CLI arguments.
-pub(crate) fn run(matches: &ArgMatches, env: &Env) -> Outcome {
+pub(crate) fn run(matches: &ArgMatches, env: &Env, progress: &dyn Fn(&str)) -> Outcome {
   let cwd = match current_dir() {
     Ok(cwd) => cwd,
     Err(err) => return failed("toolu epic job", &err.to_string()),
@@ -63,19 +63,14 @@ pub(crate) fn run(matches: &ArgMatches, env: &Env) -> Outcome {
   if matches.get_flag("detach") {
     return crate::job_detach::run_detached(&argv, &cwd, bound);
   }
-  run_job_with(&argv, &cwd, bound, JOB_WAIT_POLL)
-}
-
-/// Run `argv` in `cwd`'s bound worktree, waiting up to `bound` for admission
-/// and retrying every `poll`; a zero bound refuses at once. The engine does
-/// not need to be up.
-pub(crate) fn run_job_with(
-  argv: &[String],
-  cwd: &Path,
-  bound: Duration,
-  poll: Duration,
-) -> Outcome {
-  run_job_observed(argv, cwd, bound, poll, &mut || {}).0
+  run_job_observed(&argv, &cwd, bound, JOB_WAIT_POLL, &mut |event| {
+    if let Admission::Refused("pressure", detail) = event
+      && !bound.is_zero()
+    {
+      progress(&format!("toolu epic job: waiting: {detail}"));
+    }
+  })
+  .0
 }
 
 /// The bound worktree for `cwd`, or the verb's failure outcome.
@@ -93,14 +88,14 @@ pub(crate) fn binding_of(cwd: &Path) -> Result<ResourceBinding, Outcome> {
   }
 }
 
-/// [`run_job_with`], calling `on_admitted` after lease admission and
+/// Run a managed job, reporting each admission event and
 /// returning the command's exit code when it ran.
 pub(crate) fn run_job_observed(
   argv: &[String],
   cwd: &Path,
   bound: Duration,
   poll: Duration,
-  on_admitted: &mut dyn FnMut(),
+  on_admission: &mut dyn FnMut(Admission<'_>),
 ) -> (Outcome, Option<i32>) {
   let binding = match binding_of(cwd) {
     Ok(binding) => binding,
@@ -108,15 +103,13 @@ pub(crate) fn run_job_observed(
   };
   let mut notes: Vec<String> = Vec::new();
   let mut observe = |admission: Admission<'_>| {
+    on_admission(admission);
     let note = match admission {
       Admission::Attempt => admit(&binding, argv)
         .err()
         .map(|journal| format!("job not journaled: {journal}")),
-      Admission::Admitted => {
-        on_admitted();
-        None
-      }
-      Admission::Refused(reason) => journal_refusal(&binding, reason),
+      Admission::Admitted => None,
+      Admission::Refused(reason, _) => journal_refusal(&binding, reason),
     };
     notes.extend(note);
   };

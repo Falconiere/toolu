@@ -152,6 +152,15 @@ fn is_cooldown(value: &Ordered) -> bool {
     && matches!(value.get("reason"), Some(Ordered::String(_)))
 }
 
+fn is_waiter(waiter: &Ordered) -> bool {
+  let string =
+    |key: &str| matches!(waiter.get(key), Some(Ordered::String(value)) if !value.is_empty());
+  matches!(waiter, Ordered::Object(_))
+    && string("key")
+    && positive_integer(waiter.get("ownerPid"))
+    && string("heartbeatAt")
+}
+
 /// `isResourceState`.
 pub(crate) fn is_resource_state(state: &Ordered) -> bool {
   let version_one =
@@ -160,7 +169,10 @@ pub(crate) fn is_resource_state(state: &Ordered) -> bool {
     matches!(state.get("leases"), Some(Ordered::Array(items)) if items.iter().all(is_lease));
   let cooldowns = matches!(state.get("cooldowns"), Some(Ordered::Object(entries)) if entries.iter().all(|(_, cooldown)| is_cooldown(cooldown)));
   let pressure = state.get("pressure").is_none_or(is_pressure);
-  matches!(state, Ordered::Object(_)) && version_one && leases && cooldowns && pressure
+  let waiters = state
+    .get("waiters")
+    .is_none_or(|waiters| matches!(waiters, Ordered::Array(items) if items.iter().all(is_waiter)));
+  matches!(state, Ordered::Object(_)) && version_one && leases && cooldowns && pressure && waiters
 }
 
 fn empty_state() -> Ordered {

@@ -94,6 +94,7 @@ fn report_and_job_fail_closed() {
       .arg(Arg::new("argv").num_args(0..))
       .get_matches_from(["job"]),
     &env,
+    &|_| {},
   );
   assert_eq!(outcome.exit, Exit::Failure);
   assert!(

@@ -234,7 +234,9 @@ cleanup above is separate and never removes worktrees or branches.
 When the worker's agent and pane are already gone and the PR is merged,
 `toolu epic finish <state_dir> <key>` treats the shutdown as done: it
 snapshots when the worktree still exists, removes what remains, and releases
-the lease, so just retry the finish.
+the lease, so just retry the finish. A retry also accepts a recorded agent
+lease that has already been released. A replacement owner or a live managed
+job in the worktree still prevents removal.
 
 ## Engine events
 

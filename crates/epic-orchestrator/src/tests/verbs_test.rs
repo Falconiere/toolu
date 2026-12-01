@@ -67,7 +67,7 @@ fn the_probe_verb_prints_the_committed_evidence_summary() {
   let matches = command()
     .try_get_matches_from(["epic", "probe", "--check-evidence"])
     .expect("probe");
-  let outcome = run(&matches, &Ctx::default(), &());
+  let outcome = run(&matches, &Ctx::default(), &(), &|_| {});
   assert_eq!(outcome.exit, toolu_protocol::exit::Exit::Success);
   assert!(
     outcome

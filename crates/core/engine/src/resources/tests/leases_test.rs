@@ -9,8 +9,8 @@ use toolu_runtime::json::ordered::Ordered;
 use toolu_runtime::process::group;
 
 use super::{
-  LeaseKind, LeasePatch, LeaseRequest, acquire_lease, epoch_ms, patch_lease,
-  reconcile_resource_jobs, release_lease,
+  LeaseKind, LeasePatch, LeaseRequest, acquire_lease, acquire_waiting_lease, epoch_ms, patch_lease,
+  reconcile_resource_jobs, release_lease, stop_waiting_for_job,
 };
 use crate::resources::store::{leases, read_resource_state};
 use crate::resources::transitions::rig::hold_pressure;
@@ -208,6 +208,11 @@ fn held_pressure_refuses_admission_unless_policy_disables_it() {
     refused,
     Err("resource hold: sustained CPU/load or memory pressure".to_owned())
   );
+  let first = acquire_lease(root, &job("first"), now()).unwrap();
+  let second = acquire_lease(root, &job("second"), now()).unwrap_err();
+  assert!(second.starts_with("resource hold:"));
+  assert!(second.contains("load 1.00, load threshold 15.00, running managed jobs: 1"));
+  release_lease(root, &token(&first)).unwrap();
   policy(root, r#"{"maxAgents":1,"pressure":false}"#);
   acquire_lease(root, &agent("a", "e", "claude"), now()).unwrap();
   policy(root, r#"{"pressure":"off"}"#);
@@ -249,4 +254,34 @@ fn a_crashed_owner_keeps_capacity_until_its_group_is_gone() {
   assert_eq!(reconcile_resource_jobs(root), Ok(1));
   let replacement = acquire_lease(root, &job("replacement"), now()).unwrap();
   release_lease(root, &token(&replacement)).unwrap();
+}
+
+#[test]
+fn the_oldest_live_job_waiter_gets_the_next_slot_and_stale_waiters_do_not_block_it() {
+  let dir = tempfile::tempdir().unwrap();
+  let root = dir.path();
+  policy(root, r#"{"maxJobs":1}"#);
+  let held = acquire_lease(root, &job("held"), now()).unwrap();
+  let oldest = job("oldest");
+  let newer = job("newer");
+  assert!(acquire_waiting_lease(root, &oldest, now()).is_err());
+  assert_eq!(
+    acquire_waiting_lease(root, &newer, now()),
+    Err("job capacity exhausted (queued behind 1)".to_owned())
+  );
+  release_lease(root, &token(&held)).unwrap();
+  assert_eq!(
+    acquire_waiting_lease(root, &newer, now()),
+    Err("job capacity exhausted (queued behind 1)".to_owned())
+  );
+  stop_waiting_for_job(root, &newer.key).unwrap();
+  let admitted = acquire_waiting_lease(root, &oldest, now()).unwrap();
+  release_lease(root, &token(&admitted)).unwrap();
+  let stale = job("stale");
+  let blocking = acquire_lease(root, &job("blocking"), now()).unwrap();
+  assert!(
+    acquire_waiting_lease(root, &stale, now() - std::time::Duration::from_secs(121)).is_err()
+  );
+  release_lease(root, &token(&blocking)).unwrap();
+  acquire_lease(root, &job("after-stale"), now()).unwrap();
 }

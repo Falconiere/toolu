@@ -705,12 +705,6 @@ Disable a single hook only in this project:
 { "version": 1, "hooks": { "user-prompt-submit": false } }
 ```
 
-Block several MCP servers without touching the blocklist file:
-
-```json
-{ "version": 1, "mcp": { "canva": false, "figma": false } }
-```
-
 User-global disables, project-local re-enable:
 
 ```jsonc

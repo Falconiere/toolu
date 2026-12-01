@@ -61,7 +61,12 @@ pub(crate) fn command() -> Command {
 }
 
 /// Dispatch one epic subcommand.
-pub(crate) fn run(matches: &ArgMatches, ctx: &Ctx, tick: &dyn BabysitTick) -> Outcome {
+pub(crate) fn run(
+  matches: &ArgMatches,
+  ctx: &Ctx,
+  tick: &dyn BabysitTick,
+  progress: &dyn Fn(&str),
+) -> Outcome {
   let env = env_of(ctx);
   match matches.subcommand() {
     Some(("engine", args)) => crate::control::engine(args, &env, tick),
@@ -77,7 +82,7 @@ pub(crate) fn run(matches: &ArgMatches, ctx: &Ctx, tick: &dyn BabysitTick) -> Ou
     Some(("wait", args)) => crate::query::wait(ctx, args, &env),
     Some(("report", args)) => crate::query::report(args, &env),
     Some(("notify", args)) => crate::query::notify(args, &env),
-    Some(("job", args)) => crate::job::run(args, &env),
+    Some(("job", args)) => crate::job::run(args, &env, progress),
     Some(("service", args)) if args.subcommand_name() == Some("install") => {
       crate::service::service(&env)
     }

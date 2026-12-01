@@ -1,4 +1,5 @@
 use serde_json::json;
+use toolu_engine::resources::leases::release_lease;
 
 use crate::finish::finish_issue;
 use crate::finish_rig::{agent_lease, layout, leases, live, patch, read};
@@ -32,6 +33,25 @@ fn a_merged_issue_is_torn_down_through_herdr_and_its_lease_released() {
     Some(json!(true))
   );
   assert_eq!(rig.herdr.state().agents.len(), 0);
+}
+
+#[test]
+fn a_released_lease_does_not_block_finishing_a_merged_issue() {
+  let (l, rig) = (layout(), Rig::new());
+  let github = live(&l, &rig, true);
+  let client = gh(&github);
+  let token = read(&l.record)["lease_token"]
+    .as_str()
+    .expect("lease token")
+    .to_owned();
+  release_lease(&l.resources, &token).expect("released");
+  let mut ctx = rig.ctx();
+  ctx.gh = Ok(&client);
+
+  let report = finish_issue(&l.state, "k-1", (false, false), &mut ctx).expect("finish");
+
+  assert_eq!(report.finished["stage"], "merged");
+  assert_eq!(leases(&l), Vec::new());
 }
 
 #[test]

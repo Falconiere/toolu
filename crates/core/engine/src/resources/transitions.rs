@@ -11,7 +11,8 @@ use std::time::SystemTime;
 use toolu_runtime::json::ordered::Ordered;
 use toolu_state::time::iso_millis;
 
-use super::leases::{admit_pressure, cooling, count, reconcile_jobs, text};
+use super::leases::{LeaseKind, cooling, count, reconcile_jobs, text};
+use super::pressure::admit_pressure;
 use super::store::{leases, leases_mut, resource_policy, update_resources};
 use crate::ledger::jq::string;
 
@@ -97,7 +98,7 @@ fn reserve(
     caps,
   } = *wanted;
   let policy = resource_policy(root)?;
-  admit_pressure(state, &policy, now)?;
+  admit_pressure(state, &policy, LeaseKind::Agent, now)?;
   let moving_epic = leases(state)
     .iter()
     .find(|lease| text(lease, "token") == Some(token))

@@ -19,7 +19,11 @@ pub(crate) const STATUS_SNAPSHOT: &dyn StatusSnapshot = &toolu_hub::status::Snap
 
 /// `toolu epic`, with pr-babysit's tick.
 pub(crate) fn epic(matches: &ArgMatches, ctx: &Ctx) -> Outcome {
-  toolu_epic_orchestrator::run(matches, ctx, BABYSIT_TICK)
+  toolu_epic_orchestrator::run(matches, ctx, BABYSIT_TICK, &|line| {
+    if !ctx.quiet {
+      crate::output::diagnostic(line);
+    }
+  })
 }
 
 /// `toolu statusline`, with the hub's status snapshot.

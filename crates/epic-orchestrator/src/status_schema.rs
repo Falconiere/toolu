@@ -66,7 +66,7 @@ const ENDPOINTS: &[Endpoint] = &[
   },
   Endpoint {
     path: "/api/v1/machine",
-    fields: "load, available_memory_bytes, steal, pressure, policy, agent_leases, job_leases",
+    fields: "load, available_memory_bytes, steal, pressure (enabled, held, reason; load_threshold and running_jobs when enabled and sampled), policy, agent_leases, job_leases",
     purpose: "Shared resources",
   },
   Endpoint {

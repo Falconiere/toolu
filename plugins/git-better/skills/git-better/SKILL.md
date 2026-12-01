@@ -98,6 +98,15 @@ Add `--json` for one machine-readable document. A session that starts on a
 feature branch gets the same summary as `context`. Edit the `pr` draft before
 using it: it keeps each `Intent:` and `Refs:`, so a squash merge keeps them too.
 
+## GitHub operations
+
+Prefer the GitHub CLI (`gh`) when it supports the operation and has access to
+the repository. Use `gh issue view` to read an issue, `gh pr view` to inspect a
+pull request, and `gh pr checks` to read its checks. Use `gh api` for GitHub
+endpoints without a dedicated command. When publishing a reviewed PR draft,
+pass its title and body file to `gh pr create`. Local commits, branches and
+history use Git and work offline.
+
 ## Provenance notes
 
 After each successful commit, git-better attaches a JSON note under

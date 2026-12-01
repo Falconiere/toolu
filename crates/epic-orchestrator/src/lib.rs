@@ -214,8 +214,13 @@ pub fn command() -> Command {
 
 /// Run a `toolu epic` verb. `crates/cli` passes pr-babysit's tick; `babysit::next`
 /// turns a tick failure into attention (#433).
-pub fn run(matches: &ArgMatches, ctx: &Ctx, tick: &dyn BabysitTick) -> Outcome {
-  verbs::run(matches, ctx, tick)
+pub fn run(
+  matches: &ArgMatches,
+  ctx: &Ctx,
+  tick: &dyn BabysitTick,
+  progress: &dyn Fn(&str),
+) -> Outcome {
+  verbs::run(matches, ctx, tick, progress)
 }
 
 #[cfg(test)]

@@ -6,6 +6,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use toolu_engine::resources::job_results;
+use toolu_engine::resources::jobs::Admission;
 use toolu_protocol::exit::Exit;
 use toolu_runtime::cli::Outcome;
 use toolu_runtime::invocation::current_exe;
@@ -88,8 +89,8 @@ pub(crate) fn run_result(
   let mut running = false;
   let mut running_error = None;
   let (outcome, code) = {
-    let mut on_admitted = || {
-      if !running {
+    let mut on_admitted = |event: Admission<'_>| {
+      if matches!(event, Admission::Admitted) && !running {
         running = true;
         "running".clone_into(&mut record.state);
         running_error = job_results::update(&root, &record).err();
