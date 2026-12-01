@@ -8,10 +8,10 @@ mod commit;
 use crate::analysis::{ShellAnalysis, ShellCommand, Tristate, Word};
 use crate::argv::basename;
 use crate::options::{OptionSpec, Value, parse_args};
-pub use branch::{BranchVerb, NewBranch, new_branches};
+pub use branch::{BranchVerb, NewBranch, new_branches, wt_new_branches};
 pub use commit::{CommitArgs, MessageOrigin, commit_args, commit_messages};
 
-/// One `git` invocation.
+/// One `git` (or Worktrunk `wt`) invocation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GitInvocation<'a> {
   /// The command that runs it.
@@ -33,14 +33,37 @@ const GLOBALS: OptionSpec = OptionSpec {
   plus: false,
 };
 
+/// Worktrunk's global options; `-C` sets its working directory like git's.
+const WT_GLOBALS: OptionSpec = OptionSpec {
+  value_short: "C",
+  rest_short: "",
+  value_long: "config config-set",
+  numeric: false,
+  stop_at_operand: true,
+  plus: false,
+};
+
 /// The git invocation `command` runs, or `None` when it is not git, malformed,
 /// or has no subcommand.
 pub fn git_invocation(command: &ShellCommand) -> Option<GitInvocation<'_>> {
+  invocation(command, "git", &GLOBALS)
+}
+
+/// The Worktrunk (`wt`) invocation `command` runs, as for [`git_invocation`].
+pub fn wt_invocation(command: &ShellCommand) -> Option<GitInvocation<'_>> {
+  invocation(command, "wt", &WT_GLOBALS)
+}
+
+fn invocation<'a>(
+  command: &'a ShellCommand,
+  tool: &str,
+  spec: &OptionSpec,
+) -> Option<GitInvocation<'a>> {
   let name = command.argv.first()?.as_deref()?;
-  if basename(name) != "git" {
+  if basename(name) != tool {
     return None;
   }
-  let globals = parse_args(&command.argv, 1, &GLOBALS);
+  let globals = parse_args(&command.argv, 1, spec);
   let subcommand = command.argv.get(globals.next)?;
   if globals.missing_value {
     return None;

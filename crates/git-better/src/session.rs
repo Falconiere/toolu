@@ -25,6 +25,9 @@ pub(crate) const FORMAT: &str = "git-better: commit as `type(scope): description
 `Intent:` trailer saying why, in the final trailer paragraph; name new branches \
 `<type>/[<ref>-]<slug>`. `toolu git-better check` validates a message or branch first; \
 `toolu git-better context`, `log` and `pr` read the branch. \
+For several tasks at once, give each its own branch and worktree: \
+`wt switch --create <type>/<slug> --no-cd` when Worktrunk (`wt`) is installed, else \
+`git worktree add ../<repo>.worktrees/<slug> -b <type>/<slug>`. \
 Prefer the GitHub CLI (`gh`) for GitHub operations when available.";
 
 /// The summary for the repository at `dir`, or `None` when there is nothing to say.

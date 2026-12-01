@@ -103,7 +103,7 @@ The compiled rules run only when their manifests exist and the plugin is selecte
 
 The git-better plugin's native SessionStart hook publishes two manifests. `crates/git-better` supplies both compiled rules:
 
-- **semantic-git** (`tool/pre`, `Bash|Shell`) reads each `git commit`, `checkout -b`, `switch -c`, `branch` and `worktree add -b` with `toolu_shell::git::{commit_args, new_branches}`.
+- **semantic-git** (`tool/pre`, `Bash|Shell`) reads each `git commit`, `checkout -b`, `switch -c`, `branch` and `worktree add -b`, and Worktrunk's `wt switch --create`, with `toolu_shell::git::{commit_args, new_branches, wt_new_branches}`.
   - A commit message must be a scoped Conventional Commit subject with an `Intent:` trailer. The message can come from `-m` values, `-F` files, a heredoc on `-F -` or `--trailer` values.
   - A new branch name must be `<type>/[<ref>-]<slug>`.
   - Under `gitBetter.mode: block` a failure is denied with each failed check and a corrected example. Under `advise` it is an advisory.

@@ -1,6 +1,7 @@
 //! The `semantic-git` pre-tool rule: a Bash/Shell command that commits or names
-//! a new branch is checked against the semantic format. A failure is denied
-//! (`gitBetter.mode: block`) or explained (`advise`); a message or name that
+//! a new branch (with git or Worktrunk's `wt switch --create`) is checked
+//! against the semantic format. A failure is denied (`gitBetter.mode: block`)
+//! or explained (`advise`); a message or name that
 //! only exists at run time is never guessed, and earns an advisory instead.
 //! Config values the plugin could not read are reported with the decision.
 
@@ -17,6 +18,7 @@ use toolu_runtime::registry::RegistryEvent;
 use toolu_runtime::registry::rule::{Rule, RuleContext};
 use toolu_shell::git::{
   CommitArgs, GitInvocation, MessageOrigin, NewBranch, commit_args, git_invocation, new_branches,
+  wt_invocation, wt_new_branches,
 };
 use toolu_state::git::base_branch;
 
@@ -77,6 +79,14 @@ fn repo_dir(cwd: &Path, git: &GitInvocation<'_>) -> Option<PathBuf> {
 /// Every commit with new text and every new branch name in the line.
 fn items(analysis: &toolu_shell::analysis::ShellAnalysis, cwd: &Path) -> Vec<Item> {
   let mut found = Vec::new();
+  for wt in analysis.commands.iter().filter_map(wt_invocation) {
+    let dir = repo_dir(cwd, &wt);
+    found.extend(
+      wt_new_branches(&wt)
+        .into_iter()
+        .map(|name| Item::Branch(dir.clone(), name)),
+    );
+  }
   for git in analysis.commands.iter().filter_map(git_invocation) {
     let dir = repo_dir(cwd, &git);
     if let Some(args) = commit_args(&git).filter(|args| args.origin == MessageOrigin::Written) {
@@ -223,7 +233,8 @@ impl Rule for SemanticGit {
     let shell = event
       .tool()
       .is_some_and(|tool| matches!(tool.name.as_str(), "Bash" | "Shell"));
-    shell && command_of(event).is_some_and(|command| command.contains("git"))
+    shell
+      && command_of(event).is_some_and(|command| command.contains("git") || command.contains("wt"))
   }
 
   fn run(&self, event: &NormalizedEvent, ctx: &RuleContext<'_>) -> Decision {
