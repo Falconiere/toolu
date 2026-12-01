@@ -6,6 +6,13 @@
 
 * **epic-orchestrator:** read Jira epics through built-in REST and give workers an issue command. Jira credentials now come only from environment variables; jira-cli config and keyring fallbacks were dropped.
 
+## [10.7.0](https://github.com/Falconiere/toolu/compare/v10.6.1...v10.7.0) (2026-12-01)
+
+
+### Features
+
+* **git-better:** prefer Worktrunk for parallel task worktrees ([#945](https://github.com/Falconiere/toolu/issues/945)) ([38cfc82](https://github.com/Falconiere/toolu/commit/38cfc820f557ec360f1a03f81679d325e4be9860))
+
 ## [10.6.1](https://github.com/Falconiere/toolu/compare/v10.6.0...v10.6.1) (2026-12-01)
 
 
