@@ -17,7 +17,17 @@ fn git_fallback_puts_worktrees_in_the_repo_worktrees_folder() {
   let env = Env::from_pairs([("PATH", "/usr/bin:/bin")]);
   for args in [
     &["init", "-q", "-b", "main"][..],
-    &["-c", "user.name=T", "-c", "user.email=t@e", "commit", "-q", "--allow-empty", "-m", "init"],
+    &[
+      "-c",
+      "user.name=T",
+      "-c",
+      "user.email=t@e",
+      "commit",
+      "-q",
+      "--allow-empty",
+      "-m",
+      "init",
+    ],
   ] {
     run_git(&env, &repo, args).unwrap();
   }
