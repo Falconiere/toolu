@@ -6,6 +6,14 @@
 
 * **epic-orchestrator:** read Jira epics through built-in REST and give workers an issue command. Jira credentials now come only from environment variables; jira-cli config and keyring fallbacks were dropped.
 
+## [10.6.1](https://github.com/Falconiere/toolu/compare/v10.6.0...v10.6.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **ci:** retry stale Minisign asset downloads in release workflows ([#943](https://github.com/Falconiere/toolu/issues/943)) ([3b8b717](https://github.com/Falconiere/toolu/commit/3b8b71790cda29ec0108e541b3498a753f542a73))
+* **epic:** unblock job admission and cleanup retries ([#942](https://github.com/Falconiere/toolu/issues/942)) ([1c10b70](https://github.com/Falconiere/toolu/commit/1c10b705f715cf3c0d944dd6a0c1af473edec24e)), closes [#936](https://github.com/Falconiere/toolu/issues/936) [#896](https://github.com/Falconiere/toolu/issues/896) [#887](https://github.com/Falconiere/toolu/issues/887)
+
 ## [10.6.0](https://github.com/Falconiere/toolu/compare/v10.5.0...v10.6.0) (2026-11-30)
 
 
